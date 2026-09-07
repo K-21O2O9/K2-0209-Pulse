@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>K2𝅘𝅥𝅮0209♤ Pulse</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* GLOBAL RESET */
+    body { 
+      touch-action: manipulation; 
+      overflow: hidden; 
+      font-family: ui-sans-serif, system-ui, sans-serif; 
+    }
+    
+    /* 
+     * MIXER FADER (Cross-browser)
+     * Provides a premium studio look to the vertical volume faders.
+     */
+    .premium-fader {
+      appearance: slider-vertical;
+      -webkit-appearance: slider-vertical;
+      width: 32px;
+      height: 100%;
+      background: transparent;
+      outline: none;
+    }
+    .premium-fader::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 40px;
+      background-color: #52525b;
+      /* Visual lines on the fader cap */
+      background-image: linear-gradient(to bottom, transparent 48%, #ffffff 48%, #ffffff 52%, transparent 52%);
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1px solid #18181b;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset 0 2px 2px rgba(255,255,255,0.2), inset 0 -2px 2px rgba(0,0,0,0.4);
+    }
+    .premium-fader::-moz-range-thumb {
+      width: 24px;
+      height: 40px;
+      background-color: #52525b;
+      background-image: linear-gradient(to bottom, transparent 48%, #ffffff 48%, #ffffff 52%, transparent 52%);
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1px solid #18181b;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.8), inset 0 2px 2px rgba(255,255,255,0.2), inset 0 -2px 2px rgba(0,0,0,0.4);
+    }
+    
+    /* 
+     * STANDARD HORIZONTAL SLIDERS 
+     */
+    .custom-range { appearance: none; height: 4px; background: #27272a; border-radius: 2px; outline: none; }
+    .custom-range::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: currentColor; cursor: pointer; border: 2px solid #18181b; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .custom-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: currentColor; cursor: pointer; border: 2px solid #18181b; box-shadow: 0 2px 4px rgba(0,0,0,0.5); border: none; }
+    
+    /* SCROLLBARS */
+    .custom-scrollbar::-webkit-scrollbar { height: 10px; width: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #121214; border-radius: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #52525b; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    select option { background: #09090b; color: #a1a1aa; }
+    
+    /* 
+     * SEQUENCER STEP BUTTONS 
+     * Handles the complex inner shadows and active states.
+     */
+    .step-active { transform: scale(0.96); filter: brightness(1.1); box-shadow: inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -2px 4px rgba(0,0,0,0.3); }
+    .step-inactive { background-image: linear-gradient(to bottom, #3f3f46, #27272a); box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1); }
+    .step-inactive:hover { background-image: linear-gradient(to bottom, #52525b, #3f3f46); }
+    
+    /* TRANSPORT BUTTONS */
+    .btn-active { background-color: #06b6d4; color: #09090b; box-shadow: 0 0 15px rgba(6,182,212,0.4); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 selection:bg-cyan-500/30 flex flex-col h-screen overflow-hidden">
+
+  <!-- 
+    ========================================================================
+    1. START SCREEN
+    AudioContext requires user interaction. This overlay enforces it.
+    ======================================================================== 
+  -->
+  <div id="start-screen" class="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 backdrop-blur-md p-6 z-[100] transition-opacity duration-500">
+    <div class="max-w-xl w-full bg-zinc-900 border border-white/10 rounded-3xl p-10 text-center shadow-2xl relative overflow-hidden">
+      <!-- Decorative gradient bar -->
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-emerald-500"></div>
+      
+      <div class="flex justify-center mb-8">
+        <div class="w-20 h-20 bg-zinc-800 border border-white/10 rounded-2xl flex items-center justify-center shadow-lg">
+          <i data-lucide="activity" class="w-10 h-10 text-cyan-400"></i>
+        </div>
+      </div>
+      
+      <h1 class="text-4xl font-black tracking-tighter mb-2">K2𝅘𝅥𝅮0209♤ <span class="text-cyan-400">PULSE</span></h1>
+      <p class="text-zinc-400 text-sm mb-10 tracking-[0.2em] uppercase font-semibold">Pro Audio Environment</p>
+      
+      <button id="btn-start" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-bold py-5 px-6 rounded-2xl transition-all active:scale-[0.98] flex items-center justify-center gap-3 text-lg">
+        <i data-lucide="power" class="w-6 h-6"></i> <span id="start-text">Initialize DSP Engine</span>
+      </button>
+      <div id="init-loader" class="hidden mt-4 text-xs font-mono text-cyan-500 font-bold animate-pulse">BOOTING DSP & AUDIO CONTEXT...</div>
+    </div>
+  </div>
+
+  <!-- 
+    ========================================================================
+    2. HEADER & TRANSPORT
+    Controls global playback, BPM, and Master Volumes.
+    ======================================================================== 
+  -->
+  <header class="flex flex-col md:flex-row items-center justify-between p-3 bg-zinc-950 border-b border-white/10 gap-3 z-10 flex-shrink-0 relative">
+    
+    <!-- Branding -->
+    <div class="flex items-center gap-4 w-full md:w-auto justify-center md:justify-start">
+      <div class="w-10 h-10 bg-zinc-800 border border-white/10 rounded-xl flex items-center justify-center">
+        <i data-lucide="activity" class="w-6 h-6 text-cyan-400"></i>
+      </div>
+      <div class="hidden sm:block">
+        <h1 class="text-xl font-black tracking-tighter leading-none">PULSE</h1>
+        <p class="text-[10px] text-zinc-500 tracking-widest font-bold uppercase mt-1">Engine</p>
+      </div>
+    </div>
+
+    <!-- Transport Controls (Play, Pause, Stop, BPM) -->
+    <div class="flex flex-wrap items-center justify-center gap-2 bg-zinc-900/50 p-1.5 rounded-2xl border border-white/5">
+      <button id="btn-play" class="w-12 h-10 flex items-center justify-center rounded-xl transition-all hover:bg-white/10 text-zinc-400" title="Play (Space)">
+        <i data-lucide="play" id="icon-play" class="w-5 h-5 fill-current ml-1"></i>
+      </button>
+      <button id="btn-pause" class="w-12 h-10 flex items-center justify-center rounded-xl transition-all hover:bg-white/10 text-zinc-400" title="Pause">
+        <i data-lucide="pause" class="w-5 h-5 fill-current"></i>
+      </button>
+      <button id="btn-stop" class="w-12 h-10 flex items-center justify-center rounded-xl transition-all hover:bg-white/10 text-zinc-400" title="Stop (Return to 0)">
+        <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+      </button>
+      
+      <div class="w-px h-6 bg-white/10 mx-1 hidden sm:block"></div>
+      
+      <!-- BPM Control -->
+      <div class="flex items-center gap-2 px-2 py-1 bg-zinc-950 rounded-xl border border-white/5 relative">
+        <span class="text-[10px] text-zinc-500 font-bold tracking-widest uppercase hidden md:inline">BPM</span>
+        <input id="input-bpm" type="number" value="120" class="w-14 bg-transparent text-center font-mono font-bold text-base text-zinc-100 focus:outline-none focus:text-cyan-400" />
+        
+        <!-- Preset Dropdown overlay -->
+        <div class="relative flex items-center">
+          <select id="select-preset-bpm" class="bg-transparent text-[10px] font-bold text-zinc-400 hover:text-zinc-200 focus:outline-none cursor-pointer appearance-none pr-4 py-1 z-10">
+            <option value="" disabled selected>PRESET</option>
+            <option value="85">85</option>
+            <option value="95">95</option>
+            <option value="120">120</option>
+            <option value="140">140</option>
+            <option value="174">174</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-zinc-500 absolute right-0 pointer-events-none"></i>
+        </div>
+      </div>
+      
+      <!-- Time Display -->
+      <div class="px-3 text-cyan-400 font-mono text-xs font-bold w-16 text-center" id="transport-time">0:00.0</div>
+    </div>
+
+    <!-- Volumes & Actions -->
+    <div class="flex items-center gap-2 w-full md:w-auto justify-center md:justify-end">
+      
+      <!-- Split Master Volumes -->
+      <div class="flex items-center gap-4 bg-zinc-900/50 px-3 py-1.5 rounded-xl border border-white/5 mr-2">
+        <!-- Beats Vol -->
+        <div class="flex items-center gap-2" title="Sequencer Volume">
+          <i data-lucide="layers" class="w-4 h-4 text-zinc-500"></i>
+          <input id="vol-beats" type="range" min="0" max="1" step="0.05" value="0.8" class="w-16 custom-range text-cyan-500" />
+        </div>
+        <!-- Music Vol -->
+        <div class="flex items-center gap-2" title="Backing Track Volume">
+          <i data-lucide="disc" class="w-4 h-4 text-zinc-500"></i>
+          <input id="vol-music" type="range" min="0" max="1" step="0.05" value="0.8" class="w-16 custom-range text-emerald-500" />
+        </div>
+      </div>
+      
+      <button id="btn-clear" class="p-2.5 text-zinc-400 hover:text-zinc-100 hover:bg-white/10 rounded-xl transition-all" title="Clear Sequence Pattern">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+      </button>
+      
+      <button id="btn-export" class="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+        <i data-lucide="download" id="icon-export" class="w-4 h-4"></i>
+        <span class="hidden sm:inline" id="text-export">Export Master</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 
+    ========================================================================
+    3. NAVIGATION TABS
+    ======================================================================== 
+  -->
+  <div class="flex border-b border-white/5 bg-zinc-950 px-4 md:px-8 pt-3 gap-2 flex-shrink-0 overflow-x-auto no-scrollbar">
+    <button data-tab="sequencer" class="tab-btn bg-zinc-900 text-cyan-400 border-t border-x border-white/10 shadow-[0_-10px_20px_rgba(0,0,0,0.1)] px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 rounded-t-xl transition-all whitespace-nowrap">
+      <i data-lucide="layers" class="w-4 h-4"></i> Sequencer
+    </button>
+    <button data-tab="mixer" class="tab-btn text-zinc-500 hover:text-zinc-300 hover:bg-white/5 px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 rounded-t-xl transition-all whitespace-nowrap">
+      <i data-lucide="sliders" class="w-4 h-4"></i> Mixing Board
+    </button>
+    <button data-tab="audio" class="tab-btn text-zinc-500 hover:text-zinc-300 hover:bg-white/5 px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 rounded-t-xl transition-all whitespace-nowrap">
+      <i data-lucide="disc" class="w-4 h-4"></i> Audio / Remix
+    </button>
+  </div>
+
+  <!-- 
+    ========================================================================
+    4. MAIN WORKSPACE 
+    Contains the Sequencer, Mixer, and Audio views.
+    ======================================================================== 
+  -->
+  <main class="flex-1 relative bg-zinc-900 overflow-hidden">
+    
+    <!-- A. SEQUENCER VIEW -->
+    <section id="view-sequencer" class="absolute inset-0 flex flex-col overflow-y-auto custom-scrollbar pb-20">
+      <div class="p-2 md:p-6 flex-1 max-w-[1400px] mx-auto w-full">
+        <div class="bg-zinc-950 border border-white/10 rounded-2xl shadow-xl pb-4">
+          
+          <!-- Sticky Timeline Header -->
+          <div class="flex items-center p-3 border-b border-white/5 bg-zinc-900/50 sticky top-0 z-20 backdrop-blur-md">
+            <div class="w-24 md:w-40 lg:w-48 shrink-0"></div> <!-- Alignment spacer -->
+            <div class="flex-1 overflow-x-auto no-scrollbar pl-1 md:pl-2">
+              <div class="min-w-[450px] flex items-center py-1" id="sequencer-header-grid"></div>
+            </div>
+          </div>
+          
+          <!-- Track Rows -->
+          <div id="sequencer-tracks" class="divide-y divide-white/5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. MIXER VIEW -->
+    <section id="view-mixer" class="absolute inset-0 hidden flex-col overflow-y-auto bg-[#0a0a0c] custom-scrollbar pb-20">
+      <div class="p-4 md:p-8 flex-1 max-w-[1600px] mx-auto w-full flex flex-col">
+        <!-- Horizontal scroll container for the mixing board strips -->
+        <div id="mixer-strips" class="bg-[#101012] border border-[#2a2a2d] rounded-2xl p-4 md:p-6 flex gap-3 overflow-x-auto shadow-[inset_0_0_30px_rgba(0,0,0,0.8),0_20px_40px_rgba(0,0,0,0.9)] custom-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- C. AUDIO IMPORT & EDIT VIEW -->
+    <section id="view-audio" class="absolute inset-0 hidden flex-col overflow-y-auto p-4 md:p-8 custom-scrollbar pb-20">
+      
+      <!-- Empty State (Upload Prompt) -->
+      <div id="audio-empty-state" class="max-w-3xl mx-auto w-full bg-zinc-950 border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl text-center mt-4">
+        <div class="w-16 h-16 bg-blue-500/20 border border-blue-500/50 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blue-400">
+          <i data-lucide="music" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-black mb-2 text-zinc-100">Backing Track & Remix</h2>
+        <p class="text-zinc-400 mb-8">Import a track to sequence over. Nondestructive editing, effects, and pitch/speed control included.</p>
+        
+        <label class="border-2 border-dashed border-white/10 rounded-2xl p-10 flex flex-col items-center justify-center bg-zinc-900/50 hover:bg-zinc-800 transition-colors relative group cursor-pointer">
+          <input id="input-audio-file" type="file" accept="audio/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          <i data-lucide="upload" class="w-12 h-12 text-zinc-500 group-hover:text-cyan-400 transition-colors mb-4"></i>
+          <h3 class="text-lg font-bold text-zinc-300 mb-1 group-hover:text-cyan-400 transition-colors">Select Audio File</h3>
+          <p class="text-sm text-zinc-500">WAV, MP3, M4A, AAC</p>
+        </label>
+      </div>
+
+      <!-- Editor State (Active File) -->
+      <div id="audio-editor-state" class="hidden max-w-5xl mx-auto w-full flex flex-col gap-4">
+        
+        <!-- Header & Waveform Container -->
+        <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 shadow-xl">
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center text-cyan-400">
+                <i data-lucide="disc" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 id="ui-filename" class="font-bold text-sm text-zinc-100 truncate w-48 sm:w-64">Track</h3>
+                <p id="ui-duration" class="text-xs text-zinc-500 font-mono">0:00s</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-undo" disabled class="px-3 py-1.5 bg-zinc-800 disabled:opacity-30 hover:bg-zinc-700 text-zinc-300 text-xs font-bold rounded-lg transition-colors border border-white/5" title="Undo Destructive Edit">
+                  <i data-lucide="undo-2" class="w-3 h-3"></i>
+                </button>
+                <button id="btn-remove-audio" class="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold rounded-lg transition-colors border border-rose-500/20 flex items-center gap-1" title="Remove Track">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                </button>
+            </div>
+          </div>
+          
+          <!-- Waveform Canvas -->
+          <div id="waveform-container" class="relative w-full h-32 bg-[#121214] rounded-lg border border-[#2a2a2d] overflow-hidden cursor-pointer" title="Click to seek">
+            <canvas id="waveform-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <div id="waveform-playhead" class="absolute top-0 bottom-0 w-[2px] bg-cyan-400 shadow-[0_0_10px_#22d3ee] pointer-events-none" style="left: 0%;"></div>
+            <div id="waveform-crop-overlay" class="absolute inset-0 bg-rose-500/20 pointer-events-none hidden border-x-2 border-rose-500"></div>
+          </div>
+        </div>
+
+        <!-- Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          
+          <!-- Live Playback Effects -->
+          <div class="bg-zinc-950 border border-white/10 rounded-2xl p-5 shadow-xl flex flex-col gap-5">
+            <h4 class="text-xs font-black tracking-widest text-zinc-500 uppercase border-b border-white/5 pb-2">Live Playback Chain</h4>
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label class="text-[10px] uppercase font-bold text-zinc-400 mb-1 flex justify-between"><span>Speed (Pitch Shift)</span><span id="val-speed">1.0x</span></label>
+                <input id="mix-speed" type="range" min="0.5" max="1.5" step="0.05" value="1.0" class="w-full custom-range text-blue-500" />
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label class="text-[10px] uppercase font-bold text-zinc-400 mb-1 flex justify-between"><span>Bass Filter</span><span id="val-bass">0 dB</span></label>
+                <input id="mix-bass" type="range" min="0" max="24" step="1" value="0" class="w-full custom-range text-purple-500" />
+              </div>
+              <div class="flex-1">
+                <label class="text-[10px] uppercase font-bold text-zinc-400 mb-1 flex justify-between"><span>Synthetic Reverb</span><span id="val-reverb">0%</span></label>
+                <input id="mix-reverb" type="range" min="0" max="1" step="0.05" value="0" class="w-full custom-range text-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Destructive Editing Tools -->
+          <div class="bg-zinc-950 border border-white/10 rounded-2xl p-5 shadow-xl flex flex-col gap-5">
+            <h4 class="text-xs font-black tracking-widest text-zinc-500 uppercase border-b border-white/5 pb-2 flex justify-between items-center">
+                <span>Destructive Editor</span> 
+                <span class="text-[9px] text-amber-500 animate-pulse">STOP TRANSPORT TO EDIT</span>
+            </h4>
+            
+            <!-- Cropping -->
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400">
+                  <span id="crop-time-start">0:00.00</span> <span id="crop-time-end">End</span>
+              </div>
+              <div class="flex gap-2 items-center">
+                  <input id="crop-start" type="range" min="0" max="1000" value="0" class="flex-1 custom-range text-amber-500" />
+                  <span class="text-[10px] font-black text-zinc-600">TO</span>
+                  <input id="crop-end" type="range" min="0" max="1000" value="1000" class="flex-1 custom-range text-amber-500" />
+              </div>
+              <button id="btn-crop" class="mt-1 w-full py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 text-xs font-bold rounded-lg border border-amber-500/20 transition-colors">Crop Selection</button>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="btn-reverse" class="flex-1 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold rounded-lg transition-colors flex justify-center items-center gap-1"><i data-lucide="arrow-left-right" class="w-3 h-3"></i> Reverse</button>
+              <button id="btn-duplicate" class="flex-1 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold rounded-lg transition-colors flex justify-center items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i> Duplicate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+// ==========================================
+// 1. STATE MANAGEMENT & DOM CACHING
+// ==========================================
+
+// Global volume variables synced to the new split header sliders
+const volumes = {
+  beats: 0.8,
+  music: 0.8
+};
+
+// UI and Performance Caching to prevent DOM queries during hot paths
+const domCache = {
+  flashes: [],       // Array of NodeLists mapped by step index
+  seqHeads: [],      // Array of step header DOM elements
+  leds: {},          // Hashmap of mixer LED DOM elements
+  transportTime: null,
+  waveformPlayhead: null,
+  uiDuration: null
+};
+
+// Controls frequency of rendering subsystems to save CPU/Battery
+const uiState = {
+  last16th: -1,
+  lastTimecodeUpdate: 0,
+  lastPlayheadUpdate: 0,
+  lastMixerUpdate: 0,
+  ledClasses: {} // Hashmap preventing duplicate CSS class writes for mixer meters
+};
+
+// Main project state.
+const project = {
+  bpm: 120,
+  tracks: [
+    { id: 1, name: 'Synth Kick', type: 'kick', hex: '#f43f5e', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 2, name: 'Synth Snare', type: 'snare', hex: '#06b6d4', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 3, name: 'Clap', type: 'clap', hex: '#10b981', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 4, name: 'Closed Hat', type: 'hihat', hex: '#f59e0b', volume: 0.5, pan: -0.2, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 5, name: 'Open Hat', type: 'openhat', hex: '#facc15', volume: 0.5, pan: 0.2, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 6, name: 'Sub Tom', type: 'tom', hex: '#f97316', volume: 0.8, pan: -0.3, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 7, name: 'Acoustic Kick', type: 'acous_kick', hex: '#dc2626', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 8, name: 'Acoustic Snare', type: 'acous_snare', hex: '#0ea5e9', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 9, name: 'Ride Cymbal', type: 'ride', hex: '#818cf8', volume: 0.5, pan: 0.3, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 10, name: 'Acid Bass', type: 'synth', hex: '#a855f7', volume: 0.6, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 11, name: 'Backing Track', type: 'audio', hex: '#3b82f6', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) } 
+  ]
+};
+
+// Settings specific to the audio file loaded into track 11
+const editorState = { 
+  speed: 1.0, 
+  bass: 0, 
+  reverb: 0, 
+  history: [] // Holds raw audio buffers for Undo functionality
+};
+
+const transport = { 
+  isPlaying: false, 
+  isPaused: false, 
+  positionOffset: 0, 
+  startTime: 0, 
+  sessionId: 0 
+};
+
+// ==========================================
+// 2. CORE AUDIO ENGINE (DSP)
+// ==========================================
+class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    
+    // Instead of a single master, we use two independent master busses
+    this.beatsMaster = null; 
+    this.musicMaster = null;
+    
+    // Safety compressor to prevent digital clipping/distortion
+    this.masterCompressor = null;
+    
+    this.channels = {}; 
+    
+    // Tracks nodes that are currently making sound so we can stop them
+    this.activeNodes = new Set();
+    this.buffers = {};
+    this.reverbImpulse = null;
+    
+    // Reference specifically for the long backing track
+    this.backingSource = null;
+    
+    // Timing variables
+    this.lookahead = 25.0; // Run scheduler every 25ms
+    this.scheduleAheadTime = 0.1; // Schedule 100ms into the future
+    this.timerID = null;
+    this.current16thNote = 0;
+    this.nextNoteTime = 0.0;
+    
+    // Visualizer data
+    this.peaksCache = null; 
+    this.meterData = null;
+  }
+
+  // Invoked when user hits the first "Initialize" button
+  async init() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!this.ctx && AudioCtx) {
+      this.ctx = new AudioCtx();
+      
+      // 1. Setup Master Compressor to glue the mix together
+      this.masterCompressor = this.ctx.createDynamicsCompressor();
+      this.masterCompressor.threshold.value = -3;
+      this.masterCompressor.ratio.value = 4;
+      this.masterCompressor.attack.value = 0.01;
+      this.masterCompressor.connect(this.ctx.destination);
+      
+      // 2. Setup Independent Master Busses
+      this.beatsMaster = this.ctx.createGain();
+      this.beatsMaster.gain.value = volumes.beats;
+      this.beatsMaster.connect(this.masterCompressor);
+
+      this.musicMaster = this.ctx.createGain();
+      this.musicMaster.gain.value = volumes.music;
+      this.musicMaster.connect(this.masterCompressor);
+
+      // 3. Build track routing channels
+      project.tracks.forEach(t => this.buildChannel(t.id));
+      
+      // 4. Generate synthesized drum sounds (saves RAM vs loading WAVs)
+      await this.generateDrums();
+      this.generateReverb();
+      
+      // Buffer for level meters
+      this.meterData = new Float32Array(64);
+    }
+    
+    if (this.ctx && this.ctx.state === 'suspended') await this.ctx.resume();
+  }
+
+  // Creates the gain, pan, and routing architecture for a single track
+  buildChannel(id) {
+    if(this.channels[id]) return;
+    
+    const bus = { 
+      gain: this.ctx.createGain(), 
+      panner: this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null, 
+      analyser: this.ctx.createAnalyser() 
+    };
+    
+    bus.analyser.fftSize = 64; 
+    bus.gain.gain.value = 0; 
+    
+    // Special effects chain for Track 11 (Backing Track)
+    if(id === 11) { 
+      bus.bassFilter = this.ctx.createBiquadFilter(); 
+      bus.bassFilter.type = 'lowshelf'; 
+      bus.bassFilter.frequency.value = 120;
+      
+      bus.convolver = this.ctx.createConvolver(); 
+      bus.dryGain = this.ctx.createGain(); 
+      bus.wetGain = this.ctx.createGain();
+      
+      // Split signal into dry and wet (reverb) paths
+      bus.bassFilter.connect(bus.dryGain); 
+      bus.bassFilter.connect(bus.convolver); 
+      bus.convolver.connect(bus.wetGain);
+      
+      // Re-sum signals
+      bus.dryGain.connect(bus.gain); 
+      bus.wetGain.connect(bus.gain);
+    }
+    
+    // Standard routing: Gain -> Panner -> Analyser -> Master Bus
+    if(bus.panner) { 
+      bus.gain.connect(bus.panner); 
+      bus.panner.connect(bus.analyser); 
+    } else { 
+      bus.gain.connect(bus.analyser); 
+    }
+    
+    // Connect to appropriate master bus based on track type
+    if(id === 11) {
+      bus.analyser.connect(this.musicMaster);
+    } else {
+      bus.analyser.connect(this.beatsMaster);
+    }
+    
+    this.channels[id] = bus;
+  }
+
+  // Updates gains and pans across the board based on UI state
+  syncRouting() {
+    if(!this.ctx) return;
+    
+    // Update global masters
+    this.beatsMaster.gain.setTargetAtTime(volumes.beats, this.ctx.currentTime, 0.05);
+    this.musicMaster.gain.setTargetAtTime(volumes.music, this.ctx.currentTime, 0.05);
+    
+    const anySolo = project.tracks.some(t => t.solo);
+    
+    project.tracks.forEach(track => {
+      const bus = this.channels[track.id]; if(!bus) return;
+      
+      // Calculate target volume based on mute/solo states
+      const vol = (track.mute || (anySolo && !track.solo)) ? 0 : track.volume;
+      bus.gain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.05);
+      
+      if(bus.panner) bus.panner.pan.setTargetAtTime(track.pan || 0, this.ctx.currentTime, 0.05);
+      
+      // Sync backing track effects
+      if(track.id === 11) {
+        bus.bassFilter.gain.setTargetAtTime(editorState.bass, this.ctx.currentTime, 0.05);
+        bus.wetGain.gain.setTargetAtTime(editorState.reverb, this.ctx.currentTime, 0.05);
+        bus.dryGain.gain.setTargetAtTime(1 - editorState.reverb, this.ctx.currentTime, 0.05);
+        
+        // Ensure convolver buffer is set
+        if(bus.convolver && bus.convolver.buffer !== this.reverbImpulse) {
+          bus.convolver.buffer = this.reverbImpulse;
+        }
+      }
+    });
+  }
+
+  // Memory-efficient drum generation using OfflineAudioContext
+  async generateDrums() {
+    // Generate static noise buffer once for use in snare/hat creation
+    const oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100 * 2, 44100);
+    const noise = oc.createBuffer(1, oc.sampleRate * 2, oc.sampleRate);
+    const noiseData = noise.getChannelData(0);
+    for(let i=0; i<noise.length; i++) noiseData[i] = Math.random() * 2 - 1;
+
+    // Helper to render procedural audio graphs into reusable buffers
+    const render = async (fn, dur) => {
+      const o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100 * dur, 44100);
+      fn(0, o.destination, o, noise); 
+      return await o.startRendering();
+    };
+
+    this.buffers['kick'] = await render((t, d, o) => { const osc = o.createOscillator(); const gain = o.createGain(); osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(0.01, t + 0.4); gain.gain.setValueAtTime(1, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4); osc.connect(gain); gain.connect(d); osc.start(t); osc.stop(t+0.4); }, 0.4);
+    this.buffers['acous_kick'] = await render((t, d, o) => { const osc = o.createOscillator(); const gain = o.createGain(); osc.frequency.setValueAtTime(100, t); osc.frequency.exponentialRampToValueAtTime(20, t + 0.15); gain.gain.setValueAtTime(1, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2); osc.connect(gain); gain.connect(d); osc.start(t); osc.stop(t+0.2); }, 0.2);
+    this.buffers['snare'] = await render((t, d, o, n) => { const osc = o.createOscillator(); const oscG = o.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(200, t); oscG.gain.setValueAtTime(0.8, t); oscG.gain.exponentialRampToValueAtTime(0.01, t + 0.2); osc.connect(oscG); oscG.connect(d); const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1000; const nG = o.createGain(); nG.gain.setValueAtTime(0.7, t); nG.gain.exponentialRampToValueAtTime(0.01, t + 0.2); ns.connect(f); f.connect(nG); nG.connect(d); osc.start(t); ns.start(t); osc.stop(t+0.2); ns.stop(t+0.2); }, 0.2);
+    this.buffers['acous_snare'] = await render((t, d, o, n) => { const osc = o.createOscillator(); const oscG = o.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(180, t); oscG.gain.setValueAtTime(0.6, t); oscG.gain.exponentialRampToValueAtTime(0.01, t + 0.1); osc.connect(oscG); oscG.connect(d); const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1500; const nG = o.createGain(); nG.gain.setValueAtTime(0.6, t); nG.gain.exponentialRampToValueAtTime(0.01, t + 0.25); ns.connect(f); f.connect(nG); nG.connect(d); osc.start(t); ns.start(t); osc.stop(t+0.25); ns.stop(t+0.25); }, 0.3);
+    this.buffers['clap'] = await render((t, d, o, n) => { const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.5; const g = o.createGain(); ns.connect(f); f.connect(g); g.connect(d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t+0.01); g.gain.linearRampToValueAtTime(0, t+0.02); g.gain.linearRampToValueAtTime(1, t+0.03); g.gain.exponentialRampToValueAtTime(0.01, t+0.3); ns.start(t); ns.stop(t+0.3); }, 0.3);
+    this.buffers['hihat'] = await render((t, d, o, n) => { const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000; const g = o.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t+0.1); ns.connect(f); f.connect(g); g.connect(d); ns.start(t); ns.stop(t+0.1); }, 0.1);
+    this.buffers['openhat'] = await render((t, d, o, n) => { const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000; const g = o.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t+0.4); ns.connect(f); f.connect(g); g.connect(d); ns.start(t); ns.stop(t+0.4); }, 0.4);
+    this.buffers['ride'] = await render((t, d, o, n) => { const ns = o.createBufferSource(); ns.buffer = n; const f = o.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 6000; f.Q.value = 2; const g = o.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.01, t+1.2); ns.connect(f); f.connect(g); g.connect(d); ns.start(t); ns.stop(t+1.2); }, 1.2);
+    this.buffers['tom'] = await render((t, d, o) => { const osc = o.createOscillator(); const gain = o.createGain(); osc.frequency.setValueAtTime(100, t); osc.frequency.exponentialRampToValueAtTime(40, t + 0.3); gain.gain.setValueAtTime(0.8, t); gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3); osc.connect(gain); gain.connect(d); osc.start(t); osc.stop(t+0.3); }, 0.3);
+  }
+
+  // Generates a synthetic impulse response for the convolver node
+  generateReverb() {
+    const len = this.ctx.sampleRate * 2.5; 
+    this.reverbImpulse = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+    for (let i = 0; i < 2; i++) {
+      const ch = this.reverbImpulse.getChannelData(i);
+      for (let j = 0; j < len; j++) ch[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 3);
+    }
+  }
+
+  // Decodes imported files
+  async loadAudio(arrayBuffer) {
+    try {
+      if(this.buffers['audio']) this.buffers['audio'] = null; 
+      this.buffers['audio'] = await this.ctx.decodeAudioData(arrayBuffer);
+      this.peaksCache = null; // Clear old waveform data
+      editorState.history = []; // Clear undo history
+      return true;
+    } catch(e) { console.error(e); return false; }
+  }
+
+  // Destructive Editing Tools
+  pushHistory() {
+    if(!this.buffers['audio']) return;
+    const oldBuf = this.buffers['audio'];
+    // Deep clone the raw audio data
+    const clone = this.ctx.createBuffer(oldBuf.numberOfChannels, oldBuf.length, oldBuf.sampleRate);
+    for(let i=0; i<oldBuf.numberOfChannels; i++) clone.copyToChannel(oldBuf.getChannelData(i), i);
+    
+    editorState.history.push(clone); 
+    if(editorState.history.length > 3) editorState.history.shift(); // Limit history to save RAM
+  }
+
+  undo() {
+    if(editorState.history.length === 0) return false;
+    this.buffers['audio'] = editorState.history.pop(); 
+    this.peaksCache = null; 
+    return true;
+  }
+
+  reverseAudio() {
+    if(!this.buffers['audio']) return;
+    this.pushHistory();
+    for(let i=0; i<this.buffers['audio'].numberOfChannels; i++) {
+      Array.prototype.reverse.call(this.buffers['audio'].getChannelData(i));
+    }
+    this.peaksCache = null;
+  }
+
+  duplicateAudio() {
+    if(!this.buffers['audio']) return;
+    this.pushHistory();
+    const oldBuf = this.buffers['audio'];
+    const newBuf = this.ctx.createBuffer(oldBuf.numberOfChannels, oldBuf.length * 2, oldBuf.sampleRate);
+    for(let i=0; i<oldBuf.numberOfChannels; i++) {
+      const oldD = oldBuf.getChannelData(i);
+      newBuf.copyToChannel(oldD, i, 0); 
+      newBuf.copyToChannel(oldD, i, oldBuf.length);
+    }
+    this.buffers['audio'] = newBuf; 
+    this.peaksCache = null;
+  }
+
+  cropAudio(sPct, ePct) {
+    if(!this.buffers['audio'] || sPct >= ePct) return;
+    this.pushHistory();
+    const oldBuf = this.buffers['audio'];
+    // Convert slider percentages (0-1000) to actual sample frames
+    const sSamp = Math.floor(oldBuf.length * (sPct/1000)); 
+    const eSamp = Math.floor(oldBuf.length * (ePct/1000));
+    
+    const newBuf = this.ctx.createBuffer(oldBuf.numberOfChannels, eSamp - sSamp, oldBuf.sampleRate);
+    for(let i=0; i<oldBuf.numberOfChannels; i++) {
+      const oldD = oldBuf.getChannelData(i); 
+      newBuf.copyToChannel(oldD.subarray(sSamp, eSamp), i, 0);
+    }
+    this.buffers['audio'] = newBuf; 
+    this.peaksCache = null;
+  }
+
+  play() {
+    if(transport.isPlaying) return;
+    if(this.ctx.state === 'suspended') this.ctx.resume();
+    
+    transport.sessionId++; 
+    transport.isPlaying = true; 
+    transport.isPaused = false;
+    
+    // Calculate global start time factoring in offset
+    transport.startTime = this.ctx.currentTime - transport.positionOffset;
+    
+    const secsPer16 = 60.0 / project.bpm / 4;
+    this.current16thNote = Math.floor(transport.positionOffset / secsPer16);
+    this.nextNoteTime = transport.startTime + (this.current16thNote * secsPer16);
+
+    this.syncRouting();
+    
+    // Spin up the backing track
+    if(this.buffers['audio'] && !project.tracks[10].mute && (!project.tracks.some(t=>t.solo) || project.tracks[10].solo)) {
+      const bs = this.ctx.createBufferSource();
+      this.backingSource = bs;
+      bs.buffer = this.buffers['audio'];
+      bs.playbackRate.value = editorState.speed;
+      
+      // Route through the specific Track 11 effects chain
+      bs.connect(this.channels[11].bassFilter); 
+      
+      bs.onended = () => this.activeNodes.delete(bs); // Safe closure
+      this.activeNodes.add(bs);
+      
+      const realDur = this.buffers['audio'].duration / editorState.speed;
+      if(transport.positionOffset < realDur) {
+        bs.start(this.ctx.currentTime, transport.positionOffset * editorState.speed);
+      }
+    }
+
+    // Begin scheduler loop
+    this.scheduler(transport.sessionId);
+    requestAnimationFrame((ts) => this.uiLoop(ts));
+  }
+
+  pause() {
+    if(!transport.isPlaying) return;
+    transport.isPlaying = false; 
+    transport.isPaused = true;
+    
+    // Record where we left off
+    transport.positionOffset = this.ctx.currentTime - transport.startTime;
+    transport.sessionId++;
+    
+    this.stopActiveNodes(); 
+    clearTimeout(this.timerID);
+  }
+
+  stop() {
+    transport.isPlaying = false; 
+    transport.isPaused = false;
+    transport.positionOffset = 0; 
+    transport.sessionId++;
+    
+    this.stopActiveNodes(); 
+    clearTimeout(this.timerID);
+    
+    // Reset visuals immediately on stop
+    updateTimecode(0);
+    updateWaveformPlayhead(0);
+    resetSequencerVisuals();
+  }
+
+  seek(seconds) {
+    const wasPlaying = transport.isPlaying;
+    if(wasPlaying) this.pause();
+    transport.positionOffset = Math.max(0, seconds);
+    if(wasPlaying) {
+        this.play(); 
+    } else {
+        updateTimecode(transport.positionOffset);
+        updateWaveformPlayhead(transport.positionOffset);
+        // Force sequencer visually updated
+        const secsPer16 = 60.0 / project.bpm / 4; 
+        const current16 = Math.floor(transport.positionOffset / secsPer16) % 16;
+        updateSequencerVisuals(current16, uiState.last16th);
+        uiState.last16th = current16;
+    }
+  }
+
+  stopActiveNodes() {
+    // Kill drum synths
+    this.activeNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch(e){} });
+    this.activeNodes.clear();
+    
+    if (this.backingSource) {
+      try { 
+        this.backingSource.stop(); 
+        this.backingSource.disconnect(); 
+      } catch(e){}
+      this.backingSource = null;
+    }
+  }
+
+  // AUDIO THREAD: Exact precision AudioContext timing loop
+  scheduler(sid) {
+    if (!transport.isPlaying || transport.sessionId !== sid) return;
+    
+    const currentAudioTime = this.ctx.currentTime - transport.startTime;
+    const secsPer16 = 60.0 / project.bpm / 4;
+    let expected16th = Math.floor(currentAudioTime / secsPer16);
+    
+    // Catch-up logic in case main thread paused
+    if(this.current16thNote < expected16th) {
+        this.current16thNote = expected16th;
+        this.nextNoteTime = transport.startTime + (this.current16thNote * secsPer16);
+    }
+    
+    // Schedule all notes in the upcoming window
+    while (this.nextNoteTime < this.ctx.currentTime + this.scheduleAheadTime) {
+      this.scheduleStep(this.current16thNote % 16, this.nextNoteTime);
+      this.nextNoteTime += secsPer16; 
+      this.current16thNote++;
+    }
+    
+    this.timerID = setTimeout(() => this.scheduler(sid), this.lookahead);
+  }
+
+  scheduleStep(stepIndex, time) {
+    project.tracks.forEach(track => {
+      // Don't sequence the backing track, only drum hits
+      if (track.type === 'audio' || !track.steps[stepIndex]) return;
+      
+      const bus = this.channels[track.id]; if (!bus) return; 
+      const dest = bus.gain; 
+
+      if (track.type === 'synth') {
+        // Procedural Acid Bass
+        const osc = this.ctx.createOscillator(); 
+        const g = this.ctx.createGain(); 
+        const f = this.ctx.createBiquadFilter();
+        
+        osc.type = 'sawtooth'; 
+        const freqs = [65.41, 77.78, 87.31, 98.00, 116.54, 130.81, 155.56, 174.61]; 
+        osc.frequency.value = freqs[stepIndex % freqs.length];
+        
+        f.type = 'lowpass'; 
+        f.frequency.setValueAtTime(100, time); 
+        f.frequency.exponentialRampToValueAtTime(3000, time+0.05); 
+        f.frequency.exponentialRampToValueAtTime(100, time+0.3);
+        
+        g.gain.setValueAtTime(0.7, time); 
+        g.gain.setTargetAtTime(0, time+0.1, 0.1);
+        
+        osc.connect(f); f.connect(g); g.connect(dest); 
+        osc.start(time); osc.stop(time+0.4);
+        
+        this.activeNodes.add(osc); 
+        osc.onended = () => this.activeNodes.delete(osc);
+      } 
+      else if (this.buffers[track.type]) {
+        // Play buffered drum sound
+        const src = this.ctx.createBufferSource(); 
+        src.buffer = this.buffers[track.type];
+        src.connect(dest); 
+        src.start(time);
+        
+        this.activeNodes.add(src); 
+        src.onended = () => this.activeNodes.delete(src);
+      }
+    });
+  }
+
+  // VISUAL THREAD: Optimized multi-rate rendering loop
+  uiLoop(timestamp) {
+    if(!transport.isPlaying) return;
+    requestAnimationFrame((ts) => this.uiLoop(ts));
+    
+    const ts = timestamp || performance.now();
+    const currentAudioTime = this.ctx.currentTime - transport.startTime;
+    
+    // Transport Time Update: Target ~15 FPS (66ms)
+    if (ts - uiState.lastTimecodeUpdate > 66) {
+        updateTimecode(currentAudioTime);
+        uiState.lastTimecodeUpdate = ts;
+    }
+    
+    // Sequencer Highlighter Update: Only update DOM when step actually changes
+    const secsPer16 = 60.0 / project.bpm / 4; 
+    const current16 = Math.floor(currentAudioTime / secsPer16) % 16;
+    if (current16 !== uiState.last16th) {
+        updateSequencerVisuals(current16, uiState.last16th);
+        uiState.last16th = current16;
+    }
+
+    // Playhead Update: Target ~30 FPS (33ms)
+    if (ts - uiState.lastPlayheadUpdate > 33) {
+        updateWaveformPlayhead(currentAudioTime);
+        uiState.lastPlayheadUpdate = ts;
+    }
+
+    // Mixer Meters Update: Target ~30 FPS (33ms) & Only when visible
+    if(!document.getElementById('view-mixer').classList.contains('hidden')) {
+      if (ts - uiState.lastMixerUpdate > 33) {
+          this.updateMixerVisuals();
+          uiState.lastMixerUpdate = ts;
+      }
+    }
+  }
+
+  updateMixerVisuals() {
+    project.tracks.forEach(track => {
+      const bus = this.channels[track.id]; if(!bus) return;
+      
+      bus.analyser.getFloatTimeDomainData(this.meterData);
+      let peak = 0; 
+      for(let i=0; i<64; i++) { 
+        let a = Math.abs(this.meterData[i]); 
+        if(a>peak) peak=a; 
+      }
+      
+      // Logarithmic scaling for visualizer
+      const vis = Math.pow(peak, 0.5) * 1.5; 
+      updateLEDs(track.id, vis);
+    });
+  }
+
+  // Renders the entire project to a WAV file offline (Faster than realtime)
+  async exportWav() {
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OfflineCtx) throw new Error("Offline context not supported.");
+
+    const secsPer16 = 60.0 / project.bpm / 4; 
+    const beatDuration = 16 * secsPer16; 
+    
+    // Calculate total duration needed
+    let duration = beatDuration;
+    if (this.buffers['audio']) {
+       const realDur = this.buffers['audio'].duration / editorState.speed;
+       duration = Math.max(realDur, beatDuration);
+    }
+    duration += 2.0; // Give a 2 second tail for reverbs
+
+    // Spin up an offline context to process audio instantly
+    const oCtx = new OfflineCtx(2, 44100 * duration, 44100);
+    const mComp = oCtx.createDynamicsCompressor(); 
+    mComp.threshold.value = -3; mComp.ratio.value = 4; mComp.attack.value = 0.01;
+    mComp.connect(oCtx.destination); 
+
+    const oBuses = {}; 
+    const anySolo = project.tracks.some(t => t.solo);
+    
+    // Rebuild routing graph in offline context
+    project.tracks.forEach(t => {
+      const g = oCtx.createGain(); 
+      const p = oCtx.createStereoPanner ? oCtx.createStereoPanner() : null;
+      
+      g.gain.value = (t.mute || (anySolo && !t.solo)) ? 0 : t.volume;
+      if(p) p.pan.value = t.pan || 0;
+      
+      if(p) { g.connect(p); p.connect(mComp); } else g.connect(mComp);
+      oBuses[t.id] = g;
+    });
+
+    // Schedule backing track
+    if(this.buffers['audio'] && !project.tracks[10].mute && (!anySolo || project.tracks[10].solo)) {
+      const src = oCtx.createBufferSource(); 
+      src.buffer = this.buffers['audio']; 
+      src.playbackRate.value = editorState.speed;
+      
+      const bFilter = oCtx.createBiquadFilter(); 
+      bFilter.type = 'lowshelf'; bFilter.frequency.value = 120; bFilter.gain.value = editorState.bass;
+      
+      const conv = oCtx.createConvolver(); 
+      conv.buffer = this.reverbImpulse;
+      
+      const dGain = oCtx.createGain(); dGain.gain.value = 1 - editorState.reverb;
+      const wGain = oCtx.createGain(); wGain.gain.value = editorState.reverb;
+      
+      src.connect(bFilter); bFilter.connect(dGain); bFilter.connect(conv); conv.connect(wGain);
+      dGain.connect(oBuses[11]); wGain.connect(oBuses[11]);
+      src.start(0);
+    }
+
+    // Schedule sequencer steps throughout entire duration
+    let time = 0; let sIdx = 0; 
+    const totalSteps = Math.ceil(duration / secsPer16);
+    
+    for (let i = 0; i < totalSteps; i++) {
+      project.tracks.forEach(track => {
+        if(track.type==='audio' || !track.steps[sIdx]) return;
+        const dest = oBuses[track.id];
+        
+        if (track.type === 'synth') {
+          const osc = oCtx.createOscillator(); const g = oCtx.createGain(); const f = oCtx.createBiquadFilter();
+          osc.type = 'sawtooth'; const freqs = [65.41, 77.78, 87.31, 98.00, 116.54, 130.81, 155.56, 174.61]; osc.frequency.value = freqs[sIdx % freqs.length];
+          f.type = 'lowpass'; f.frequency.setValueAtTime(100, time); f.frequency.exponentialRampToValueAtTime(3000, time+0.05); f.frequency.exponentialRampToValueAtTime(100, time+0.3);
+          g.gain.setValueAtTime(0.7, time); g.gain.setTargetAtTime(0, time+0.1, 0.1);
+          osc.connect(f); f.connect(g); g.connect(dest); osc.start(time); osc.stop(time+0.4);
+        } 
+        else if (this.buffers[track.type]) {
+          const src = oCtx.createBufferSource(); 
+          src.buffer = this.buffers[track.type]; 
+          src.connect(dest); 
+          src.start(time);
+        }
+      });
+      time += secsPer16; 
+      sIdx = (sIdx + 1) % 16;
+    }
+    
+    // Render and encode
+    const rendered = await oCtx.startRendering(); 
+    return this.encodeWAV(rendered);
+  }
+
+  encodeWAV(abuffer) {
+    let numOfChan = abuffer.numberOfChannels, 
+        len = abuffer.length * numOfChan * 2 + 44, 
+        buffer = new ArrayBuffer(len), 
+        view = new DataView(buffer), 
+        chs = [], offset = 0, pos = 0;
+        
+    const setUint16 = (d) => { view.setUint16(pos, d, true); pos += 2; }; 
+    const setUint32 = (d) => { view.setUint32(pos, d, true); pos += 4; };
+    
+    // Write WAV header
+    setUint32(0x46464952); setUint32(len - 8); setUint32(0x45564157); setUint32(0x20746d66); 
+    setUint32(16); setUint16(1); setUint16(numOfChan); setUint32(abuffer.sampleRate); 
+    setUint32(abuffer.sampleRate * 2 * numOfChan); setUint16(numOfChan * 2); setUint16(16); 
+    setUint32(0x61746164); setUint32(len - pos - 4);
+    
+    for (let i = 0; i < numOfChan; i++) chs.push(abuffer.getChannelData(i));
+    
+    // Interleave channels
+    while (pos < len) {
+      for (let i = 0; i < numOfChan; i++) {
+        let sample = Math.max(-1, Math.min(1, chs[i][offset])); 
+        sample = sample < 0 ? sample * 32768 : sample * 32767; 
+        view.setInt16(pos, sample, true); pos += 2;
+      }
+      offset++;
+    }
+    return new Blob([buffer], {type: "audio/wav"});
+  }
+}
+
+const engine = new AudioEngine();
+
+
+// ==========================================
+// 3. DOM INTERACTION & UI RENDERING
+// ==========================================
+lucide.createIcons();
+
+// Initialization
+document.getElementById('btn-start').addEventListener('click', async () => {
+  document.getElementById('start-text').innerText = "Starting...";
+  document.getElementById('init-loader').classList.remove('hidden');
+  try {
+    await engine.init();
+    document.getElementById('start-screen').classList.add('opacity-0');
+    setTimeout(() => {
+      document.getElementById('start-screen').classList.add('hidden');
+      renderSequencer(); 
+      renderMixer();
+      
+      // Initialize shared DOM cache
+      domCache.transportTime = document.getElementById('transport-time');
+      domCache.waveformPlayhead = document.getElementById('waveform-playhead');
+      domCache.uiDuration = document.getElementById('ui-duration');
+    }, 500);
+  } catch(e) { alert("Audio initialization failed."); console.error(e); }
+});
+
+// Transport UI Sync
+function syncTransportUI() {
+  document.getElementById('btn-play').classList.toggle('btn-active', transport.isPlaying);
+  document.getElementById('btn-pause').classList.toggle('btn-active', transport.isPaused);
+  if(!transport.isPlaying && !transport.isPaused) {
+      document.getElementById('btn-play').classList.remove('btn-active');
+      document.getElementById('btn-pause').classList.remove('btn-active');
+  }
+}
+
+// Transport Buttons
+document.getElementById('btn-play').addEventListener('click', () => { engine.play(); syncTransportUI(); });
+document.getElementById('btn-pause').addEventListener('click', () => { engine.pause(); syncTransportUI(); });
+document.getElementById('btn-stop').addEventListener('click', () => { engine.stop(); syncTransportUI(); });
+
+// Split Volume Sliders
+document.getElementById('vol-beats').addEventListener('input', (e) => { 
+  volumes.beats = parseFloat(e.target.value); 
+  engine.syncRouting(); 
+});
+document.getElementById('vol-music').addEventListener('input', (e) => { 
+  volumes.music = parseFloat(e.target.value); 
+  engine.syncRouting(); 
+});
+
+// BPM Controls
+document.getElementById('input-bpm').addEventListener('change', (e) => { 
+  let val = Math.max(40, Math.min(240, parseInt(e.target.value)||120)); 
+  project.bpm = val; e.target.value = val; 
+});
+document.getElementById('select-preset-bpm').addEventListener('change', (e) => { 
+  if(e.target.value) { 
+    project.bpm = parseInt(e.target.value); 
+    document.getElementById('input-bpm').value = project.bpm; 
+  } 
+  e.target.selectedIndex = 0; 
+});
+
+// Clear Button
+document.getElementById('btn-clear').addEventListener('click', () => {
+  if (confirm("Clear sequence patterns? (Audio and Mixer settings remain intact)")) {
+    project.tracks.forEach(t => { if(t.type !== 'audio') t.steps = Array(16).fill(false); });
+    document.querySelectorAll('.seq-step').forEach(el => {
+      el.classList.remove('step-active'); el.classList.add('step-inactive'); 
+      el.style.backgroundColor = ''; el.style.boxShadow = '';
+      el.querySelector('.indicator').className = 'indicator absolute top-1.5 left-1/2 -translate-x-1/2 w-3 h-[3px] rounded-full transition-all duration-75 bg-black/60 shadow-inner';
+      el.querySelector('div[class^="flash-"]').dataset.active = "false";
+    });
+  }
+});
+
+// Export Button
+document.getElementById('btn-export').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; if(btn.disabled) return;
+  
+  // Enter loading state
+  btn.disabled = true; btn.classList.add('opacity-50');
+  document.getElementById('icon-export').setAttribute('data-lucide', 'activity'); 
+  document.getElementById('icon-export').classList.add('animate-spin'); 
+  document.getElementById('text-export').innerText = "Rendering..."; 
+  lucide.createIcons();
+  
+  try {
+    const blob = await engine.exportWav(); 
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); 
+    a.style.display='none'; 
+    a.href=url; 
+    a.download='K210209_Pulse_Master.wav'; 
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); window.URL.revokeObjectURL(url); }, 100);
+  } catch (err) { alert("Export failed: " + err.message); }
+  
+  // Exit loading state
+  btn.disabled = false; btn.classList.remove('opacity-50');
+  document.getElementById('icon-export').setAttribute('data-lucide', 'download'); 
+  document.getElementById('icon-export').classList.remove('animate-spin'); 
+  document.getElementById('text-export').innerText = "Export Master"; 
+  lucide.createIcons();
+});
+
+// Tab Navigation
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    // Reset all tabs
+    document.querySelectorAll('.tab-btn').forEach(b => b.className = "tab-btn text-zinc-500 hover:text-zinc-300 hover:bg-white/5 px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 rounded-t-xl transition-all whitespace-nowrap");
+    
+    // Highlight active
+    e.currentTarget.className = "tab-btn bg-zinc-900 text-cyan-400 border-t border-x border-white/10 shadow-[0_-10px_20px_rgba(0,0,0,0.1)] px-6 py-3 text-sm font-bold flex items-center justify-center gap-2 rounded-t-xl transition-all whitespace-nowrap";
+    
+    // Hide all views
+    document.querySelectorAll('main > section').forEach(sec => { sec.classList.add('hidden'); sec.classList.remove('flex'); });
+    
+    // Show selected
+    const tabId = e.currentTarget.getAttribute('data-tab');
+    document.getElementById(`view-${tabId}`).classList.remove('hidden'); 
+    document.getElementById(`view-${tabId}`).classList.add('flex');
+    
+    // Only draw waveform if audio tab is visible (Performance optimization)
+    if(tabId === 'audio') drawWaveform();
+  });
+});
+
+// Fast string update for Timecode
+function updateTimecode(sec) {
+  if (!domCache.transportTime) return;
+  const m = Math.floor(sec/60); 
+  const s = Math.floor(sec%60); 
+  const ms = Math.floor((sec%1)*10);
+  domCache.transportTime.innerText = `${m}:${s.toString().padStart(2,'0')}.${ms}`;
+}
+
+// Caching-powered targeted DOM update for the Sequencer Visuals
+function updateSequencerVisuals(current16, prev16) {
+  if (prev16 >= 0 && prev16 < 16) {
+    const head = domCache.seqHeads[prev16];
+    if (head) head.className = `w-2 h-2 rounded-full transition-all duration-75 ${prev16%4===0?'bg-zinc-600':'bg-zinc-800'}`;
+    
+    domCache.flashes[prev16].forEach(f => {
+      f.classList.add('hidden');
+    });
+  }
+
+  if (current16 >= 0 && current16 < 16) {
+    const head = domCache.seqHeads[current16];
+    if (head) head.className = `w-2 h-2 rounded-full transition-all duration-75 bg-cyan-400 scale-150 shadow-[0_0_10px_#22d3ee]`;
+    
+    domCache.flashes[current16].forEach(f => {
+      f.classList.remove('hidden');
+      f.className = `flash-${current16} absolute inset-0 rounded-md pointer-events-none transition-all duration-75 ${f.dataset.active==='true'?'bg-white/30':'bg-white/10 ring-2 ring-white/40'}`; 
+    });
+  }
+}
+
+// Safely resets sequencer highlights (e.g. on Stop)
+function resetSequencerVisuals() {
+  if (uiState.last16th !== -1) {
+    updateSequencerVisuals(-1, uiState.last16th);
+    uiState.last16th = -1;
+  }
+}
+
+// Updates playhead CSS position based on audio buffer duration
+function updateWaveformPlayhead(sec) {
+  if (engine.buffers['audio'] && domCache.waveformPlayhead) {
+    const realDur = engine.buffers['audio'].duration / editorState.speed;
+    const pct = Math.min(100, Math.max(0, (sec / realDur) * 100));
+    domCache.waveformPlayhead.style.left = `${pct}%`;
+  }
+}
+
+// Drive Mixer Level LEDs with deep state caching to prevent unnecessary reflow/restyle
+function updateLEDs(trackId, val) {
+  for (let i = 0; i < 12; i++) {
+    const thresh = (i + 1) / 12; 
+    let cc = 'bg-[#18181b] shadow-inner', tc = 'duration-300';
+    
+    if (val >= thresh) { 
+      tc = 'duration-75'; 
+      if (i > 9) cc = 'bg-rose-500 shadow-[0_0_8px_#f43f5e]'; 
+      else if (i > 7) cc = 'bg-amber-400 shadow-[0_0_8px_#fbbf24]'; 
+      else cc = 'bg-emerald-400 shadow-[0_0_8px_#34d399]'; 
+    }
+    
+    const targetClass = `w-2.5 h-1.5 rounded-[1px] transition-colors ${tc} ${cc}`;
+    const ledId = `${trackId}-${i}`;
+    
+    // Only access DOM and rewrite class string if visual state actually changed
+    if (uiState.ledClasses[ledId] !== targetClass) {
+        const led = domCache.leds[ledId];
+        if (led) led.className = targetClass;
+        uiState.ledClasses[ledId] = targetClass;
+    }
+  }
+}
+
+// Build Sequencer DOM and prepopulate caches
+function renderSequencer() {
+  let hHtml = '';
+  for(let i=0; i<16; i++) {
+    const mx = (i%4===0 && i!==0) ? 'ml-3 md:ml-6' : '';
+    hHtml += `<div class="flex-1 flex justify-center mx-0.5 md:mx-1 ${mx}"><div id="seq-head-${i}" class="w-2 h-2 rounded-full transition-all duration-75 ${i%4===0?'bg-zinc-600':'bg-zinc-800'}"></div></div>`;
+  }
+  document.getElementById('sequencer-header-grid').innerHTML = hHtml;
+
+  let tHtml = '';
+  project.tracks.filter(t=>t.type!=='audio').forEach(t => {
+    let sHtml = '';
+    t.steps.forEach((act, i) => {
+      const mx = (i%4===0 && i!==0) ? 'ml-3 md:ml-6' : '';
+      const st = act ? `background-color: ${t.hex}; box-shadow: 0 0 15px ${t.hex}80, inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -2px 4px rgba(0,0,0,0.3);` : '';
+      const c = act ? 'step-active' : 'step-inactive';
+      const ind = act ? 'bg-white shadow-[0_0_8px_white]' : 'bg-black/60 shadow-inner';
+      
+      sHtml += `<button data-tid="${t.id}" data-idx="${i}" class="seq-step flex-1 mx-0.5 md:mx-1 relative h-12 md:h-14 rounded-md transition-all duration-100 ease-out border-[1.5px] border-black/80 outline-none select-none touch-manipulation ${mx} ${c}" style="${st}">
+        <div class="indicator absolute top-1.5 left-1/2 -translate-x-1/2 w-3 h-[3px] rounded-full transition-all duration-75 ${ind}"></div>
+        <div data-active="${act}" class="flash-${i} absolute inset-0 rounded-md pointer-events-none transition-all duration-75 hidden"></div>
+      </button>`;
+    });
+    
+    tHtml += `
+      <div class="flex items-center p-2 md:p-3 hover:bg-white/[0.02]">
+        <div class="w-24 md:w-40 lg:w-48 shrink-0 flex items-center gap-3 pr-2 border-r border-white/10">
+          <div class="w-3 h-3 rounded-sm shadow-md" style="background-color: ${t.hex}"></div>
+          <span class="font-bold text-xs md:text-sm text-zinc-300 truncate">${t.name}</span>
+        </div>
+        <div class="flex-1 overflow-x-auto no-scrollbar pl-1 md:pl-2">
+          <div class="min-w-[450px] flex items-center py-1.5">${sHtml}</div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('sequencer-tracks').innerHTML = tHtml;
+
+  // POPULATE DOM CACHES FOR SEQUENCER
+  domCache.flashes = [];
+  domCache.seqHeads = [];
+  for (let i = 0; i < 16; i++) {
+    domCache.seqHeads[i] = document.getElementById(`seq-head-${i}`);
+    domCache.flashes[i] = document.querySelectorAll(`.flash-${i}`);
+  }
+
+  // Add click events to newly created steps
+  document.querySelectorAll('.seq-step').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const tid = parseInt(e.currentTarget.dataset.tid); 
+      const idx = parseInt(e.currentTarget.dataset.idx);
+      
+      const track = project.tracks.find(t=>t.id===tid); 
+      track.steps[idx] = !track.steps[idx];
+      const act = track.steps[idx];
+      
+      e.currentTarget.style.backgroundColor = act ? track.hex : '';
+      e.currentTarget.style.boxShadow = act ? `0 0 15px ${track.hex}80, inset 0 2px 4px rgba(255,255,255,0.4), inset 0 -2px 4px rgba(0,0,0,0.3)` : '';
+      e.currentTarget.classList.toggle('step-active', act); 
+      e.currentTarget.classList.toggle('step-inactive', !act);
+      e.currentTarget.querySelector('.indicator').className = `indicator absolute top-1.5 left-1/2 -translate-x-1/2 w-3 h-[3px] rounded-full transition-all duration-75 ${act?'bg-white shadow-[0_0_8px_white]':'bg-black/60 shadow-inner'}`;
+      e.currentTarget.querySelector('.flash-'+idx).dataset.active = act;
+    });
+  });
+}
+
+// Build Mixer DOM and prepopulate caches
+function renderMixer() {
+  let mHtml = '';
+  project.tracks.forEach(t => {
+    // Only show pan knobs for sequencer tracks
+    let pHtml = t.type !== 'audio' ? `<div class="w-full mb-8 text-center"><span class="text-[9px] text-zinc-500 uppercase font-bold block mb-2">Pan</span><input data-type="pan" data-tid="${t.id}" type="range" min="-1" max="1" step="0.1" value="${t.pan}" class="w-full custom-range text-cyan-500" /></div>` : `<div class="w-full mb-8"></div>`;
+    
+    // Build LED Meter array
+    let lHtml = ''; 
+    for(let i=11; i>=0; i--) lHtml += `<div id="led-${t.id}-${i}" class="w-2.5 h-1.5 rounded-[1px] bg-[#18181b] shadow-inner"></div>`;
+    
+    const mC = t.mute ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]';
+    const sC = t.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]';
+
+    mHtml += `
+    <div class="flex flex-col items-center min-w-[120px] bg-[#1a1a1d] rounded-xl pb-4 pt-2 border border-[#2a2a2d] shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
+      <div class="text-center mb-6 w-full px-2">
+        <div class="w-full h-1 mb-2 rounded-full" style="background-color: ${t.hex}"></div>
+        <span class="font-bold text-[9px] text-zinc-300 uppercase truncate block">${t.name}</span>
+      </div>
+      
+      <div class="flex gap-1.5 w-full justify-center px-2 mb-6">
+        <button data-type="mute" data-tid="${t.id}" class="btn-mute w-full py-1.5 rounded text-[10px] font-black transition-all ${mC}">M</button>
+        <button data-type="solo" data-tid="${t.id}" class="btn-solo w-full py-1.5 rounded text-[10px] font-black transition-all ${sC}">S</button>
+      </div>
+      
+      <div class="px-2 w-full">${pHtml}</div>
+      
+      <div class="flex-1 w-full flex justify-center py-2 h-48">
+        <div class="flex gap-3 h-full justify-center items-center">
+          <div class="flex flex-col justify-between h-[192px] py-1 bg-black px-[3px] rounded-sm border border-[#2a2a2d]">${lHtml}</div>
+          <div class="premium-fader-wrapper relative">
+             <div class="absolute inset-y-0 w-2 left-1/2 -translate-x-1/2 bg-black rounded-full shadow-[inset_0_2px_10px_rgba(0,0,0,1)] border border-white/5 pointer-events-none"></div>
+             <input data-type="vol" data-tid="${t.id}" type="range" min="0" max="1" step="0.01" value="${t.volume}" class="premium-fader relative z-10" />
+          </div>
+        </div>
+      </div>
+      
+      <span id="mix-vtxt-${t.id}" class="text-[10px] font-mono font-bold text-zinc-400 bg-black px-2 py-0.5 rounded border border-[#2a2a2d] mt-4">${t.volume===0?'-∞ dB':`${(t.volume*100).toFixed(0)}%`}</span>
+    </div>`;
+  });
+  
+  const elMixer = document.getElementById('mixer-strips');
+  elMixer.innerHTML = mHtml;
+
+  // POPULATE DOM CACHES FOR MIXER LEDS
+  project.tracks.forEach(t => {
+      for (let i = 0; i < 12; i++) {
+          const ledId = `${t.id}-${i}`;
+          domCache.leds[ledId] = document.getElementById(`led-${ledId}`);
+          uiState.ledClasses[ledId] = ''; // Init state hash
+      }
+  });
+
+  // Use event delegation for mixer interactions
+  elMixer.addEventListener('input', (e) => {
+    const tid = parseInt(e.target.dataset.tid); if(!tid) return;
+    const t = project.tracks.find(x=>x.id===tid);
+    
+    if(e.target.dataset.type === 'vol') {
+      t.volume = parseFloat(e.target.value); 
+      document.getElementById(`mix-vtxt-${tid}`).innerText = t.volume===0?'-∞ dB':`${(t.volume*100).toFixed(0)}%`;
+    }
+    if(e.target.dataset.type === 'pan') t.pan = parseFloat(e.target.value);
+    
+    engine.syncRouting();
+  });
+  
+  elMixer.addEventListener('click', (e) => {
+    const btn = e.target.closest('button'); if(!btn) return;
+    const tid = parseInt(btn.dataset.tid); 
+    const t = project.tracks.find(x=>x.id===tid);
+    
+    if(btn.dataset.type === 'mute') {
+      t.mute = !t.mute; 
+      btn.className = `btn-mute w-full py-1.5 rounded text-[10px] font-black transition-all ${t.mute ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+    }
+    if(btn.dataset.type === 'solo') {
+      t.solo = !t.solo;
+      btn.className = `btn-solo w-full py-1.5 rounded text-[10px] font-black transition-all ${t.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+    }
+    
+    engine.syncRouting();
+  });
+}
+
+
+// ==========================================
+// 4. AUDIO EDITOR EVENTS
+// ==========================================
+document.getElementById('input-audio-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if(!f) return;
+  if(f.size > 50 * 1024 * 1024) { alert("File too large (Max 50MB)"); return; } // Memory guard
+  
+  document.getElementById('audio-empty-state').classList.add('hidden'); 
+  document.getElementById('audio-editor-state').classList.remove('hidden');
+  document.getElementById('ui-filename').innerText = "Decoding...";
+  
+  const r = new FileReader();
+  r.onload = async (ev) => {
+    let resultBuffer = ev.target.result;
+    const success = await engine.loadAudio(resultBuffer);
+    
+    // Help Garbage Collection by explicitly removing the temporary large buffer reference
+    resultBuffer = null;
+    ev.target.result = null; 
+    
+    if(success) { 
+      document.getElementById('ui-filename').innerText = f.name; 
+      syncEditorUI(); 
+    } else { 
+      document.getElementById('btn-remove-audio').click(); 
+      alert("Failed to decode audio file."); 
+    }
+  };
+  r.readAsArrayBuffer(f);
+});
+
+document.getElementById('btn-remove-audio').addEventListener('click', () => {
+  engine.buffers['audio'] = null; 
+  engine.peaksCache = null; 
+  editorState.history = [];
+  
+  document.getElementById('input-audio-file').value = '';
+  document.getElementById('audio-editor-state').classList.add('hidden'); 
+  document.getElementById('audio-empty-state').classList.remove('hidden');
+  
+  if(transport.isPlaying) engine.stop(); 
+  syncTransportUI();
+});
+
+function syncEditorUI() {
+  drawWaveform();
+  updateDurationUI();
+}
+
+// Separated to prevent unnecessary waveform redraws merely due to speed changes
+function updateDurationUI() {
+  if(engine.buffers['audio']) {
+    const s = engine.buffers['audio'].duration / editorState.speed;
+    const m = Math.floor(s/60); const sc = Math.floor(s%60);
+    if (domCache.uiDuration) {
+       domCache.uiDuration.innerText = `${m}:${sc.toString().padStart(2,'0')}s`;
+    }
+    document.getElementById('btn-undo').disabled = editorState.history.length === 0;
+  }
+}
+
+// Block destructive edits during playback to prevent crashes
+function checkSafeEdit() { 
+  if(transport.isPlaying) { 
+    alert("Please stop playback to perform destructive edits."); 
+    return false; 
+  } 
+  return true; 
+}
+
+// Live Effects Listeners
+document.getElementById('mix-speed').addEventListener('input', (e) => { 
+  editorState.speed = parseFloat(e.target.value); 
+  document.getElementById('val-speed').innerText = e.target.value + "x"; 
+  if(engine.backingSource) {
+    engine.backingSource.playbackRate.setTargetAtTime(editorState.speed, engine.ctx.currentTime, 0.05); 
+  }
+  updateDurationUI(); // Updates the text duration without triggering a heavy waveform redraw
+});
+document.getElementById('mix-bass').addEventListener('input', (e) => { 
+  editorState.bass = parseFloat(e.target.value); 
+  document.getElementById('val-bass').innerText = "+" + e.target.value + "dB"; 
+  engine.syncRouting(); 
+});
+document.getElementById('mix-reverb').addEventListener('input', (e) => { 
+  editorState.reverb = parseFloat(e.target.value); 
+  document.getElementById('val-reverb').innerText = Math.round(e.target.value*100) + "%"; 
+  engine.syncRouting(); 
+});
+
+// Destructive Action Listeners
+document.getElementById('btn-reverse').addEventListener('click', () => { if(checkSafeEdit()) { engine.reverseAudio(); syncEditorUI(); }});
+document.getElementById('btn-duplicate').addEventListener('click', () => { if(checkSafeEdit()) { engine.duplicateAudio(); syncEditorUI(); }});
+document.getElementById('btn-undo').addEventListener('click', () => { if(checkSafeEdit() && engine.undo()) syncEditorUI(); });
+
+// Cropper Logic
+const elCrStart = document.getElementById('crop-start');
+const elCrEnd = document.getElementById('crop-end');
+const elCrOverlay = document.getElementById('waveform-crop-overlay');
+
+function updateCropUI() {
+  let s = parseInt(elCrStart.value), e = parseInt(elCrEnd.value); 
+  if(s >= e) { s = e - 1; elCrStart.value = s; }
+  
+  elCrOverlay.classList.remove('hidden'); 
+  elCrOverlay.style.left = `${(s/10)*100}%`; 
+  elCrOverlay.style.width = `${((e-s)/10)*100}%`;
+  
+  if(engine.buffers['audio']) {
+     const dur = engine.buffers['audio'].duration * 1000;
+     const fmt = ms => { const sec=ms/1000; return `${Math.floor(sec/60)}:${Math.floor(sec%60).toString().padStart(2,'0')}.${Math.floor((sec%1)*100).toString().padStart(2,'0')}`; };
+     document.getElementById('crop-time-start').innerText = fmt(dur*(s/1000)); 
+     document.getElementById('crop-time-end').innerText = fmt(dur*(e/1000));
+  }
+}
+elCrStart.addEventListener('input', updateCropUI); 
+elCrEnd.addEventListener('input', updateCropUI);
+document.getElementById('btn-crop').addEventListener('click', () => {
+  if(!checkSafeEdit()) return;
+  engine.cropAudio(parseInt(elCrStart.value), parseInt(elCrEnd.value));
+  
+  // Reset UI
+  elCrStart.value = 0; elCrEnd.value = 1000; 
+  elCrOverlay.classList.add('hidden'); 
+  syncEditorUI();
+});
+
+// Click on waveform to seek
+document.getElementById('waveform-container').addEventListener('click', (e) => {
+  if(!engine.buffers['audio']) return;
+  const rect = e.currentTarget.getBoundingClientRect(); 
+  const pct = (e.clientX - rect.left) / rect.width;
+  engine.seek((engine.buffers['audio'].duration / editorState.speed) * pct);
+});
+
+// Canvas Waveform Drawing (Optimized)
+function drawWaveform() {
+  const elCanvas = document.getElementById('waveform-canvas');
+  if(!engine.buffers['audio']) return;
+  
+  // Throttle Device Pixel Ratio calculation on dense screens to preserve memory and rendering time
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); 
+  const rect = elCanvas.getBoundingClientRect();
+  if(rect.width === 0) return; // Canvas not visible
+  
+  elCanvas.width = rect.width * dpr; 
+  elCanvas.height = rect.height * dpr;
+  const ctx = elCanvas.getContext('2d'); 
+  ctx.scale(dpr, dpr);
+  
+  const w = rect.width, h = rect.height;
+  
+  // Only calculate peaks if data changed or canvas resized visually
+  if(!engine.peaksCache || engine.peaksCache.length !== w) {
+    const data = engine.buffers['audio'].getChannelData(0); 
+    const step = Math.ceil(data.length / w); 
+    const peaks = new Float32Array(w * 2);
+    
+    for(let i=0; i<w; i++) {
+      let min=1.0, max=-1.0;
+      for(let j=0; j<step; j++) { 
+        let val = data[(i*step)+j]; 
+        if(val<min) min=val; 
+        if(val>max) max=val; 
+      }
+      peaks[i*2] = min; peaks[i*2+1] = max;
+    }
+    engine.peaksCache = peaks;
+  }
+  
+  // Draw
+  ctx.clearRect(0,0,w,h); 
+  ctx.fillStyle = '#06b6d4'; 
+  const amp = h/2;
+  
+  for(let i=0; i<w; i++) {
+    const min = engine.peaksCache[i*2], max = engine.peaksCache[i*2+1];
+    ctx.fillRect(i, (1+min)*amp, 1, Math.max(1, (max-min)*amp));
+  }
+}
+window.addEventListener('resize', () => { 
+  if(!document.getElementById('view-audio').classList.contains('hidden')) drawWaveform(); 
+});
+
+// Spacebar play/pause
+window.addEventListener('keydown', (e) => {
+  if(e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'TEXTAREA') {
+    e.preventDefault(); 
+    if(document.getElementById('start-screen').classList.contains('hidden')) { 
+      if(transport.isPlaying) engine.pause(); else engine.play(); 
+      syncTransportUI(); 
+    }
+  }
+});
+</script>
+</body>
+          </html>
