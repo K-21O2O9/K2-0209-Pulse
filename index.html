@@ -188,7 +188,7 @@
       
       <button id="btn-export" class="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-[0_0_15px_rgba(6,182,212,0.2)]">
         <i data-lucide="download" id="icon-export" class="w-4 h-4"></i>
-        <span class="hidden sm:inline" id="text-export">Export Master</span>
+        <span class="hidden sm:inline" id="text-export">Export MP3</span>
       </button>
     </div>
   </header>
@@ -900,10 +900,14 @@ class AudioEngine {
     });
   }
 
-  // Renders the entire project to a WAV file offline (Faster than realtime)
-  async exportWav() {
+  // Renders the complete project offline at a standard high-quality MP3 sample rate.
+  async exportMP3() {
     const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if(!OfflineCtx) throw new Error("Offline context not supported.");
+
+    const preferredRate = (this.buffers['audio'] && this.buffers['audio'].sampleRate) || (this.ctx && this.ctx.sampleRate) || 48000;
+    const supportedRates = [48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];
+    const sampleRate = supportedRates.find(rate => rate <= preferredRate) || 8000;
 
     const secsPer16 = 60.0 / project.bpm / 4; 
     const beatDuration = 16 * secsPer16; 
@@ -917,10 +921,17 @@ class AudioEngine {
     duration += 2.0; // Give a 2 second tail for reverbs
 
     // Spin up an offline context to process audio instantly
-    const oCtx = new OfflineCtx(2, 44100 * duration, 44100);
+    const oCtx = new OfflineCtx(2, Math.ceil(sampleRate * duration), sampleRate);
     const mComp = oCtx.createDynamicsCompressor(); 
     mComp.threshold.value = -3; mComp.ratio.value = 4; mComp.attack.value = 0.01;
     mComp.connect(oCtx.destination); 
+
+    const oBeatsMaster = oCtx.createGain();
+    oBeatsMaster.gain.value = volumes.beats;
+    oBeatsMaster.connect(mComp);
+    const oMusicMaster = oCtx.createGain();
+    oMusicMaster.gain.value = volumes.music;
+    oMusicMaster.connect(mComp);
 
     const oBuses = {}; 
     const anySolo = project.tracks.some(t => t.solo);
@@ -933,7 +944,8 @@ class AudioEngine {
       g.gain.value = (t.mute || (anySolo && !t.solo)) ? 0 : t.volume;
       if(p) p.pan.value = t.pan || 0;
       
-      if(p) { g.connect(p); p.connect(mComp); } else g.connect(mComp);
+      const master = t.id === 11 ? oMusicMaster : oBeatsMaster;
+      if(p) { g.connect(p); p.connect(master); } else g.connect(master);
       oBuses[t.id] = g;
     });
 
@@ -982,11 +994,141 @@ class AudioEngine {
       });
       time += secsPer16; 
       sIdx = (sIdx + 1) % 16;
+
+      // Yield periodically so long arrangements do not lock the editor UI.
+      if((i + 1) % 64 === 0) {
+        const progress = Math.round(((i + 1) / totalSteps) * 35);
+        const status = document.getElementById('text-export');
+        if(status) status.innerText = `Preparing audio ${progress}%...`;
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
     }
     
     // Render and encode
+    const status = document.getElementById('text-export');
+    if(status) status.innerText = "Rendering audio...";
     const rendered = await oCtx.startRendering(); 
-    return this.encodeWAV(rendered);
+    return this.encodeMP3(rendered);
+  }
+
+  async encodeMP3(abuffer) {
+    if(typeof Worker === 'undefined') {
+      throw new Error('Background MP3 encoding is not supported by this browser.');
+    }
+
+    const channels = Math.min(2, abuffer.numberOfChannels);
+    if(channels < 1) throw new Error('The rendered audio has no channels.');
+
+    const sampleRate = abuffer.sampleRate;
+    const bitRate = sampleRate >= 32000 ? 320 : sampleRate >= 22050 ? 160 : 128;
+    const leftData = abuffer.getChannelData(0);
+    const rightData = channels > 1 ? abuffer.getChannelData(1) : null;
+    const workerCode = `
+      self.onmessage = function(event) {
+        const data = event.data;
+        try {
+          let ready = !!(self.lamejs && self.lamejs.Mp3Encoder);
+          const sources = [
+            'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js',
+            'https://unpkg.com/lamejs@1.2.1/lame.min.js'
+          ];
+
+          for(let i = 0; !ready && i < sources.length; i++) {
+            try {
+              importScripts(sources[i]);
+              ready = !!(self.lamejs && self.lamejs.Mp3Encoder);
+            } catch(e) {}
+          }
+          if(!ready) throw new Error('Could not load the MP3 encoder. Check your internet connection and retry.');
+
+          const leftData = new Float32Array(data.leftBuffer);
+          const rightData = data.rightBuffer ? new Float32Array(data.rightBuffer) : null;
+          const encoder = new self.lamejs.Mp3Encoder(data.channels, data.sampleRate, data.bitRate);
+          const blockSize = 1152;
+          const totalBlocks = Math.ceil(data.length / blockSize);
+          const progressInterval = Math.max(1, Math.floor(totalBlocks / 100));
+          const chunks = [];
+
+          for(let offset = 0, block = 0; offset < data.length; offset += blockSize, block++) {
+            const frameCount = Math.min(blockSize, data.length - offset);
+            const left = new Int16Array(frameCount);
+            const right = data.channels > 1 ? new Int16Array(frameCount) : null;
+
+            for(let i = 0; i < frameCount; i++) {
+              const l = Math.max(-1, Math.min(1, leftData[offset + i]));
+              left[i] = l < 0 ? l * 32768 : l * 32767;
+              if(right) {
+                const r = Math.max(-1, Math.min(1, rightData[offset + i]));
+                right[i] = r < 0 ? r * 32768 : r * 32767;
+              }
+            }
+
+            const encoded = data.channels > 1
+              ? encoder.encodeBuffer(left, right)
+              : encoder.encodeBuffer(left);
+            if(encoded && encoded.length) chunks.push(encoded);
+
+            if(block % progressInterval === 0) {
+              self.postMessage({
+                type: 'progress',
+                progress: Math.min(99, Math.round(((offset + frameCount) / data.length) * 100))
+              });
+            }
+          }
+
+          const finalChunk = encoder.flush();
+          if(finalChunk && finalChunk.length) chunks.push(finalChunk);
+          self.postMessage({ type: 'done', blob: new Blob(chunks, { type: 'audio/mpeg' }) });
+        } catch(error) {
+          self.postMessage({ type: 'error', message: error && error.message ? error.message : String(error) });
+        }
+      };
+    `;
+
+    const workerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' }));
+    let worker;
+    try {
+      worker = new Worker(workerUrl);
+    } catch(error) {
+      URL.revokeObjectURL(workerUrl);
+      throw new Error('Could not start background MP3 encoding: ' + error.message);
+    }
+
+    const status = document.getElementById('text-export');
+    if(status) status.innerText = 'Encoding MP3 0%...';
+
+    try {
+      return await new Promise((resolve, reject) => {
+        worker.onmessage = event => {
+          const message = event.data || {};
+          if(message.type === 'progress') {
+            if(status) status.innerText = `Encoding MP3 ${message.progress}%...`;
+          } else if(message.type === 'done') {
+            resolve(message.blob);
+          } else if(message.type === 'error') {
+            reject(new Error(message.message || 'MP3 encoding failed.'));
+          }
+        };
+        worker.onerror = event => {
+          reject(new Error(event.message || 'Background MP3 encoding failed.'));
+        };
+
+        const transferList = [leftData.buffer];
+        const message = {
+          channels,
+          sampleRate,
+          bitRate,
+          length: abuffer.length,
+          leftBuffer: leftData.buffer,
+          rightBuffer: rightData ? rightData.buffer : null
+        };
+        if(rightData) transferList.push(rightData.buffer);
+        worker.postMessage(message, transferList);
+      });
+    } finally {
+      worker.terminate();
+      URL.revokeObjectURL(workerUrl);
+    }
   }
 
   encodeWAV(abuffer) {
@@ -1107,16 +1249,16 @@ document.getElementById('btn-export').addEventListener('click', async (e) => {
   btn.disabled = true; btn.classList.add('opacity-50');
   document.getElementById('icon-export').setAttribute('data-lucide', 'activity'); 
   document.getElementById('icon-export').classList.add('animate-spin'); 
-  document.getElementById('text-export').innerText = "Rendering..."; 
+  document.getElementById('text-export').innerText = "Rendering MP3..."; 
   lucide.createIcons();
   
   try {
-    const blob = await engine.exportWav(); 
+    const blob = await engine.exportMP3(); 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); 
     a.style.display='none'; 
     a.href=url; 
-    a.download='K210209_Pulse_Master.wav'; 
+    a.download='K210209_Pulse_Master.mp3'; 
     document.body.appendChild(a); a.click();
     setTimeout(() => { document.body.removeChild(a); window.URL.revokeObjectURL(url); }, 100);
   } catch (err) { alert("Export failed: " + err.message); }
@@ -1125,7 +1267,7 @@ document.getElementById('btn-export').addEventListener('click', async (e) => {
   btn.disabled = false; btn.classList.remove('opacity-50');
   document.getElementById('icon-export').setAttribute('data-lucide', 'download'); 
   document.getElementById('icon-export').classList.remove('animate-spin'); 
-  document.getElementById('text-export').innerText = "Export Master"; 
+  document.getElementById('text-export').innerText = "Export MP3"; 
   lucide.createIcons();
 });
 
