@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>K2𝅘𝅥𝅮0209♤ Pulse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>K210209♤ PULSE — Music Workstation</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -76,8 +76,50 @@
     .step-inactive { background-image: linear-gradient(to bottom, #3f3f46, #27272a); box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.1); }
     .step-inactive:hover { background-image: linear-gradient(to bottom, #52525b, #3f3f46); }
     
-    /* TRANSPORT BUTTONS */
-    .btn-active { background-color: #06b6d4; color: #09090b; box-shadow: 0 0 15px rgba(6,182,212,0.4); }
+    /* PULSE workstation palette and responsive finishing */
+    :root { color-scheme: dark; --pulse-red:#dc2626; --pulse-hot:#ef4444; --pulse-bg:#090909; --pulse-panel:#141414; --pulse-border:#292929; }
+    html, body { background:var(--pulse-bg); color:#f4f4f5; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .text-cyan-400,.text-cyan-500,.text-blue-400,.text-blue-500,.text-emerald-400,.text-emerald-500,.text-purple-500,.text-amber-400,.text-amber-500,.text-rose-400 { color:#ef4444 !important; }
+    .bg-cyan-600,.bg-cyan-500,.bg-cyan-400,.bg-blue-500,.bg-emerald-500,.bg-rose-500 { background-color:#dc2626 !important; }
+    .bg-amber-500\/10,.bg-rose-500\/10 { background-color:rgba(127,29,29,.18) !important; }
+    .border-cyan-500,.border-blue-500,.border-emerald-500,.border-amber-500,.border-rose-500 { border-color:#7f1d1d !important; }
+    .from-cyan-500 { --tw-gradient-from:#7f1d1d var(--tw-gradient-from-position) !important; }
+    .to-emerald-500 { --tw-gradient-to:#dc2626 var(--tw-gradient-to-position) !important; }
+    .btn-active { background-color:#dc2626; color:#fff; box-shadow:none; }
+    .custom-range { accent-color:#dc2626; }
+    .premium-fader::-webkit-slider-thumb,.premium-fader::-moz-range-thumb { background-color:#525252; }
+    button, input, select { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, select:focus-visible, label:focus-within { outline:2px solid #ef4444; outline-offset:2px; }
+    #start-screen > div { border-radius:8px !important; background:#111 !important; box-shadow:none !important; }
+    #start-screen { background:rgba(7,7,7,.98) !important; backdrop-filter:none !important; }
+    #start-screen .rounded-2xl { border-radius:6px !important; }
+    #start-screen button { min-height:52px; border-radius:5px !important; }
+    .tab-btn { border-radius:3px 3px 0 0 !important; }
+    #view-sequencer > div > div, #view-mixer #mixer-strips,
+    #view-audio .editor-controls > div, #audio-editor-state > div { border-radius:4px !important; box-shadow:none !important; }
+    #view-sequencer .step-inactive { background:#252525 !important; background-image:none !important; box-shadow:none !important; }
+    #view-sequencer .step-inactive:hover { background:#363636 !important; background-image:none !important; }
+    #view-sequencer .seq-step.step-active { box-shadow:inset 0 1px 0 rgba(255,255,255,.2) !important; transform:none !important; }
+    #sequencer-header-grid .rounded-full { box-shadow:none !important; }
+    #view-audio { gap:12px; }
+    .audio-track-row { display:grid; grid-template-columns:minmax(190px,230px) minmax(220px,1fr) minmax(210px,280px); align-items:center; gap:12px; }
+    .audio-track-row.is-selected { border-left:3px solid #dc2626 !important; background:#1a1111 !important; }
+    .audio-waveform { display:block; width:100%; height:72px; }
+    .audio-mini-control { min-width:0; }
+    .audio-mini-control input[type="range"] { min-height:30px; }
+    .workstation-footer { color:#686868; letter-spacing:.12em; text-transform:uppercase; }
+    @media (max-width: 760px) {
+      body { overflow:hidden; }
+      header { gap:8px !important; padding:8px !important; }
+      #view-audio { padding:10px !important; }
+      .audio-track-row { grid-template-columns:minmax(0,1fr); gap:8px; }
+      .audio-track-row .audio-track-tools { min-height:44px; }
+      .audio-track-row .audio-wave-wrap { min-height:66px; }
+      #mixer-strips { padding:10px !important; }
+      .tab-btn { min-height:44px; padding-left:14px !important; padding-right:14px !important; }
+      #view-audio .editor-controls { grid-template-columns:1fr !important; }
+    }
   </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 selection:bg-cyan-500/30 flex flex-col h-screen overflow-hidden">
@@ -99,13 +141,14 @@
         </div>
       </div>
       
-      <h1 class="text-4xl font-black tracking-tighter mb-2">K2𝅘𝅥𝅮0209♤ <span class="text-cyan-400">PULSE</span></h1>
-      <p class="text-zinc-400 text-sm mb-10 tracking-[0.2em] uppercase font-semibold">Pro Audio Environment</p>
+      <h1 class="text-4xl font-black tracking-tighter mb-2">K210209♤ <span class="text-cyan-400">PULSE</span></h1>
+      <p class="text-zinc-400 text-sm mb-10 tracking-wide font-medium">Music editor &amp; beat workstation</p>
       
       <button id="btn-start" class="w-full bg-zinc-100 hover:bg-white text-zinc-950 font-bold py-5 px-6 rounded-2xl transition-all active:scale-[0.98] flex items-center justify-center gap-3 text-lg">
-        <i data-lucide="power" class="w-6 h-6"></i> <span id="start-text">Initialize DSP Engine</span>
+        <i data-lucide="power" class="w-6 h-6"></i> <span id="start-text">Open PULSE</span>
       </button>
-      <div id="init-loader" class="hidden mt-4 text-xs font-mono text-cyan-500 font-bold animate-pulse">BOOTING DSP & AUDIO CONTEXT...</div>
+      <div id="init-loader" class="hidden mt-4 text-xs font-mono text-cyan-500 font-bold">Starting audio engine…</div>
+      <p class="mt-8 text-[10px] text-zinc-500 tracking-widest uppercase">Made By K210209♤ Studios</p>
     </div>
   </div>
 
@@ -122,9 +165,9 @@
       <div class="w-10 h-10 bg-zinc-800 border border-white/10 rounded-xl flex items-center justify-center">
         <i data-lucide="activity" class="w-6 h-6 text-cyan-400"></i>
       </div>
-      <div class="hidden sm:block">
-        <h1 class="text-xl font-black tracking-tighter leading-none">PULSE</h1>
-        <p class="text-[10px] text-zinc-500 tracking-widest font-bold uppercase mt-1">Engine</p>
+      <div class="block">
+        <h1 class="text-xl font-black tracking-tighter leading-none">K210209♤ <span class="text-cyan-400">PULSE</span></h1>
+        <p class="text-[9px] text-zinc-500 tracking-widest font-bold uppercase mt-1">Made By K210209♤ Studios</p>
       </div>
     </div>
 
@@ -176,9 +219,9 @@
           <input id="vol-beats" type="range" min="0" max="1" step="0.05" value="0.8" class="w-16 custom-range text-cyan-500" />
         </div>
         <!-- Music Vol -->
-        <div class="flex items-center gap-2" title="Backing Track Volume">
+        <div class="flex items-center gap-2" title="Audio Tracks Volume">
           <i data-lucide="disc" class="w-4 h-4 text-zinc-500"></i>
-          <input id="vol-music" type="range" min="0" max="1" step="0.05" value="0.8" class="w-16 custom-range text-emerald-500" />
+          <input id="vol-music" aria-label="Audio tracks master volume" type="range" min="0" max="1" step="0.05" value="0.8" class="w-16 custom-range text-red-500" />
         </div>
       </div>
       
@@ -246,26 +289,27 @@
     </section>
 
     <!-- C. AUDIO IMPORT & EDIT VIEW -->
-    <section id="view-audio" class="absolute inset-0 hidden flex-col overflow-y-auto p-4 md:p-8 custom-scrollbar pb-20">
-      
-      <!-- Empty State (Upload Prompt) -->
-      <div id="audio-empty-state" class="max-w-3xl mx-auto w-full bg-zinc-950 border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl text-center mt-4">
-        <div class="w-16 h-16 bg-blue-500/20 border border-blue-500/50 rounded-2xl flex items-center justify-center mx-auto mb-6 text-blue-400">
-          <i data-lucide="music" class="w-8 h-8"></i>
+    <section id="view-audio" class="absolute inset-0 hidden flex-col overflow-y-auto p-3 md:p-6 custom-scrollbar pb-16">
+      <div class="w-full max-w-[1500px] mx-auto flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div>
+            <h2 class="text-lg font-bold">Audio Tracks</h2>
+            <p class="text-xs text-zinc-500"><span id="audio-track-count">0 / 5</span> · Files stay in this browser <span id="audio-import-status" class="text-red-400"></span></p>
+          </div>
+          <label class="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 bg-red-700 hover:bg-red-600 text-white text-sm font-semibold cursor-pointer rounded-md">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add audio
+            <input id="input-audio-file" type="file" accept="audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/ogg,audio/*,.mp3,.wav,.m4a,.aac,.ogg" multiple class="sr-only" />
+          </label>
         </div>
-        <h2 class="text-2xl font-black mb-2 text-zinc-100">Backing Track & Remix</h2>
-        <p class="text-zinc-400 mb-8">Import a track to sequence over. Nondestructive editing, effects, and pitch/speed control included.</p>
-        
-        <label class="border-2 border-dashed border-white/10 rounded-2xl p-10 flex flex-col items-center justify-center bg-zinc-900/50 hover:bg-zinc-800 transition-colors relative group cursor-pointer">
-          <input id="input-audio-file" type="file" accept="audio/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-          <i data-lucide="upload" class="w-12 h-12 text-zinc-500 group-hover:text-cyan-400 transition-colors mb-4"></i>
-          <h3 class="text-lg font-bold text-zinc-300 mb-1 group-hover:text-cyan-400 transition-colors">Select Audio File</h3>
-          <p class="text-sm text-zinc-500">WAV, MP3, M4A, AAC</p>
-        </label>
-      </div>
+        <div id="audio-empty-state" class="border border-dashed border-zinc-700 bg-zinc-950 px-5 py-8 text-center text-sm text-zinc-400">
+          Add MP3, WAV, M4A, AAC or OGG files. Up to five tracks can play together.
+        </div>
+        <div class="flex justify-between text-[9px] text-zinc-600 font-mono"><span>0:00</span><span id="audio-timeline-end">0:00</span></div>
+        <div id="audio-track-list" class="flex flex-col divide-y divide-zinc-800 border-y border-zinc-800"></div>
+        <div class="workstation-footer py-2 text-[9px]">Made By K210209♤ Studios</div>
 
-      <!-- Editor State (Active File) -->
-      <div id="audio-editor-state" class="hidden max-w-5xl mx-auto w-full flex flex-col gap-4">
+      <!-- Editor State (Controls apply to the selected audio track) -->
+      <div id="audio-editor-state" class="hidden w-full flex flex-col gap-3">
         
         <!-- Header & Waveform Container -->
         <div class="bg-zinc-950 border border-white/10 rounded-2xl p-4 shadow-xl">
@@ -298,7 +342,7 @@
         </div>
 
         <!-- Controls Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="editor-controls grid grid-cols-1 lg:grid-cols-2 gap-4">
           
           <!-- Live Playback Effects -->
           <div class="bg-zinc-950 border border-white/10 rounded-2xl p-5 shadow-xl flex flex-col gap-5">
@@ -348,6 +392,7 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
   </main>
 
@@ -385,27 +430,33 @@ const uiState = {
 const project = {
   bpm: 120,
   tracks: [
-    { id: 1, name: 'Synth Kick', type: 'kick', hex: '#f43f5e', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 2, name: 'Synth Snare', type: 'snare', hex: '#06b6d4', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 3, name: 'Clap', type: 'clap', hex: '#10b981', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 4, name: 'Closed Hat', type: 'hihat', hex: '#f59e0b', volume: 0.5, pan: -0.2, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 5, name: 'Open Hat', type: 'openhat', hex: '#facc15', volume: 0.5, pan: 0.2, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 6, name: 'Sub Tom', type: 'tom', hex: '#f97316', volume: 0.8, pan: -0.3, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 7, name: 'Acoustic Kick', type: 'acous_kick', hex: '#dc2626', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 8, name: 'Acoustic Snare', type: 'acous_snare', hex: '#0ea5e9', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 9, name: 'Ride Cymbal', type: 'ride', hex: '#818cf8', volume: 0.5, pan: 0.3, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 10, name: 'Acid Bass', type: 'synth', hex: '#a855f7', volume: 0.6, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
-    { id: 11, name: 'Backing Track', type: 'audio', hex: '#3b82f6', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) } 
+    { id: 1, name: 'Synth Kick', type: 'kick', hex: '#ef4444', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 2, name: 'Synth Snare', type: 'snare', hex: '#dc2626', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 3, name: 'Clap', type: 'clap', hex: '#b91c1c', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 4, name: 'Closed Hat', type: 'hihat', hex: '#f87171', volume: 0.5, pan: -0.2, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 5, name: 'Open Hat', type: 'openhat', hex: '#991b1b', volume: 0.5, pan: 0.2, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 6, name: 'Sub Tom', type: 'tom', hex: '#7f1d1d', volume: 0.8, pan: -0.3, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 7, name: 'Acoustic Kick', type: 'acous_kick', hex: '#ef4444', volume: 0.8, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 8, name: 'Acoustic Snare', type: 'acous_snare', hex: '#b91c1c', volume: 0.7, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 9, name: 'Ride Cymbal', type: 'ride', hex: '#fca5a5', volume: 0.5, pan: 0.3, mute: false, solo: false, steps: Array(16).fill(false) },
+    { id: 10, name: 'Acid Bass', type: 'synth', hex: '#dc2626', volume: 0.6, pan: 0, mute: false, solo: false, steps: Array(16).fill(false) }
   ]
 };
 
-// Settings specific to the audio file loaded into track 11
-const editorState = { 
-  speed: 1.0, 
-  bass: 0, 
-  reverb: 0, 
-  history: [] // Holds raw audio buffers for Undo functionality
-};
+// Imported clips live separately from the sequencer instruments. Their state and
+// edit history are independent, while all tracks share the same transport clock.
+const audioTracks = [];
+const MAX_AUDIO_TRACKS = 5;
+const MAX_AUDIO_BUFFER_BYTES = 160 * 1024 * 1024;
+const MAX_AUDIO_MEMORY_BYTES = 384 * 1024 * 1024;
+let selectedAudioTrackId = null;
+let nextAudioTrackId = 1001;
+const selectedAudioTrack = () => audioTracks.find(track => track.id === selectedAudioTrackId) || null;
+const bufferMemoryBytes = buffer => buffer ? buffer.length * buffer.numberOfChannels * 4 : 0;
+function audioMemoryUse() {
+  return audioTracks.reduce((total, track) =>
+    total + bufferMemoryBytes(track.buffer) + track.history.reduce((sum, snapshot) => sum + bufferMemoryBytes(snapshot), 0), 0);
+}
 
 const transport = { 
   isPlaying: false, 
@@ -436,8 +487,8 @@ class AudioEngine {
     this.buffers = {};
     this.reverbImpulse = null;
     
-    // Reference specifically for the long backing track
-    this.backingSource = null;
+    // Buffer sources are one-shot; a fresh synchronized source is made per session.
+    this.audioSources = new Map();
     
     // Timing variables
     this.lookahead = 25.0; // Run scheduler every 25ms
@@ -454,7 +505,8 @@ class AudioEngine {
   // Invoked when user hits the first "Initialize" button
   async init() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!this.ctx && AudioCtx) {
+    if (!AudioCtx) throw new Error('Web Audio is not supported by this browser.');
+    if (!this.ctx) {
       this.ctx = new AudioCtx();
       
       // 1. Setup Master Compressor to glue the mix together
@@ -488,7 +540,7 @@ class AudioEngine {
   }
 
   // Creates the gain, pan, and routing architecture for a single track
-  buildChannel(id) {
+  buildChannel(id, audioTrack = null) {
     if(this.channels[id]) return;
     
     const bus = { 
@@ -500,8 +552,8 @@ class AudioEngine {
     bus.analyser.fftSize = 64; 
     bus.gain.gain.value = 0; 
     
-    // Special effects chain for Track 11 (Backing Track)
-    if(id === 11) { 
+    // Imported tracks each get their own filter and parallel dry/wet path.
+    if(audioTrack) { 
       bus.bassFilter = this.ctx.createBiquadFilter(); 
       bus.bassFilter.type = 'lowshelf'; 
       bus.bassFilter.frequency.value = 120;
@@ -529,12 +581,13 @@ class AudioEngine {
     }
     
     // Connect to appropriate master bus based on track type
-    if(id === 11) {
+    if(audioTrack) {
       bus.analyser.connect(this.musicMaster);
     } else {
       bus.analyser.connect(this.beatsMaster);
     }
     
+    bus.audioTrack = audioTrack;
     this.channels[id] = bus;
   }
 
@@ -546,9 +599,10 @@ class AudioEngine {
     this.beatsMaster.gain.setTargetAtTime(volumes.beats, this.ctx.currentTime, 0.05);
     this.musicMaster.gain.setTargetAtTime(volumes.music, this.ctx.currentTime, 0.05);
     
-    const anySolo = project.tracks.some(t => t.solo);
+    const allTracks = project.tracks.concat(audioTracks);
+    const anySolo = allTracks.some(t => t.solo);
     
-    project.tracks.forEach(track => {
+    allTracks.forEach(track => {
       const bus = this.channels[track.id]; if(!bus) return;
       
       // Calculate target volume based on mute/solo states
@@ -557,11 +611,11 @@ class AudioEngine {
       
       if(bus.panner) bus.panner.pan.setTargetAtTime(track.pan || 0, this.ctx.currentTime, 0.05);
       
-      // Sync backing track effects
-      if(track.id === 11) {
-        bus.bassFilter.gain.setTargetAtTime(editorState.bass, this.ctx.currentTime, 0.05);
-        bus.wetGain.gain.setTargetAtTime(editorState.reverb, this.ctx.currentTime, 0.05);
-        bus.dryGain.gain.setTargetAtTime(1 - editorState.reverb, this.ctx.currentTime, 0.05);
+      // Keep per-clip effects independent and update their processing chains.
+      if(track.buffer) {
+        bus.bassFilter.gain.setTargetAtTime(track.bass, this.ctx.currentTime, 0.05);
+        bus.wetGain.gain.setTargetAtTime(track.reverb, this.ctx.currentTime, 0.05);
+        bus.dryGain.gain.setTargetAtTime(1 - track.reverb, this.ctx.currentTime, 0.05);
         
         // Ensure convolver buffer is set
         if(bus.convolver && bus.convolver.buffer !== this.reverbImpulse) {
@@ -573,15 +627,17 @@ class AudioEngine {
 
   // Memory-efficient drum generation using OfflineAudioContext
   async generateDrums() {
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OfflineCtx) throw new Error('Offline audio generation is not supported by this browser.');
     // Generate static noise buffer once for use in snare/hat creation
-    const oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100 * 2, 44100);
+    const oc = new OfflineCtx(1, 44100 * 2, 44100);
     const noise = oc.createBuffer(1, oc.sampleRate * 2, oc.sampleRate);
     const noiseData = noise.getChannelData(0);
     for(let i=0; i<noise.length; i++) noiseData[i] = Math.random() * 2 - 1;
 
     // Helper to render procedural audio graphs into reusable buffers
     const render = async (fn, dur) => {
-      const o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100 * dur, 44100);
+      const o = new OfflineCtx(1, Math.ceil(44100 * dur), 44100);
       fn(0, o.destination, o, noise); 
       return await o.startRendering();
     };
@@ -607,63 +663,67 @@ class AudioEngine {
     }
   }
 
-  // Decodes imported files
   async loadAudio(arrayBuffer) {
-    try {
-      if(this.buffers['audio']) this.buffers['audio'] = null; 
-      this.buffers['audio'] = await this.ctx.decodeAudioData(arrayBuffer);
-      this.peaksCache = null; // Clear old waveform data
-      editorState.history = []; // Clear undo history
-      return true;
-    } catch(e) { console.error(e); return false; }
+    return await this.ctx.decodeAudioData(arrayBuffer.slice(0));
   }
 
-  // Destructive Editing Tools
-  pushHistory() {
-    if(!this.buffers['audio']) return;
-    const oldBuf = this.buffers['audio'];
+  // Each destructive edit snapshots only its target clip and retains three undo steps.
+  pushHistory(track = selectedAudioTrack()) {
+    if(!track || !track.buffer) return;
+    const oldBuf = track.buffer;
+    const snapshotBytes = bufferMemoryBytes(oldBuf);
+    while(audioMemoryUse() + snapshotBytes > MAX_AUDIO_MEMORY_BYTES && track.history.length) track.history.shift();
+    if(audioMemoryUse() + snapshotBytes > MAX_AUDIO_MEMORY_BYTES) {
+      alert('There is not enough free audio memory to keep an undo snapshot for this edit.');
+      return false;
+    }
     // Deep clone the raw audio data
     const clone = this.ctx.createBuffer(oldBuf.numberOfChannels, oldBuf.length, oldBuf.sampleRate);
     for(let i=0; i<oldBuf.numberOfChannels; i++) clone.copyToChannel(oldBuf.getChannelData(i), i);
     
-    editorState.history.push(clone); 
-    if(editorState.history.length > 3) editorState.history.shift(); // Limit history to save RAM
-  }
-
-  undo() {
-    if(editorState.history.length === 0) return false;
-    this.buffers['audio'] = editorState.history.pop(); 
-    this.peaksCache = null; 
+    track.history.push(clone); 
+    if(track.history.length > 3) track.history.shift();
     return true;
   }
 
-  reverseAudio() {
-    if(!this.buffers['audio']) return;
-    this.pushHistory();
-    for(let i=0; i<this.buffers['audio'].numberOfChannels; i++) {
-      Array.prototype.reverse.call(this.buffers['audio'].getChannelData(i));
-    }
-    this.peaksCache = null;
+  undo(track = selectedAudioTrack()) {
+    if(!track || track.history.length === 0) return false;
+    track.buffer = track.history.pop(); 
+    track.peaksCache = {}; 
+    return true;
   }
 
-  duplicateAudio() {
-    if(!this.buffers['audio']) return;
-    this.pushHistory();
-    const oldBuf = this.buffers['audio'];
+  reverseAudio(track = selectedAudioTrack()) {
+    if(!track || !track.buffer) return;
+    if(!this.pushHistory(track)) return false;
+    for(let i=0; i<track.buffer.numberOfChannels; i++) {
+      Array.prototype.reverse.call(track.buffer.getChannelData(i));
+    }
+    track.peaksCache = {};
+  }
+
+  duplicateAudio(track = selectedAudioTrack()) {
+    if(!track || !track.buffer) return;
+    const oldBuf = track.buffer;
+    if(audioMemoryUse() + bufferMemoryBytes(oldBuf) * 2 > MAX_AUDIO_MEMORY_BYTES) {
+      alert('This duplicate would exceed the audio memory limit. Remove another track or use a shorter clip.');
+      return false;
+    }
+    if(!this.pushHistory(track)) return false;
     const newBuf = this.ctx.createBuffer(oldBuf.numberOfChannels, oldBuf.length * 2, oldBuf.sampleRate);
     for(let i=0; i<oldBuf.numberOfChannels; i++) {
       const oldD = oldBuf.getChannelData(i);
       newBuf.copyToChannel(oldD, i, 0); 
       newBuf.copyToChannel(oldD, i, oldBuf.length);
     }
-    this.buffers['audio'] = newBuf; 
-    this.peaksCache = null;
+    track.buffer = newBuf; 
+    track.peaksCache = {};
   }
 
-  cropAudio(sPct, ePct) {
-    if(!this.buffers['audio'] || sPct >= ePct) return;
-    this.pushHistory();
-    const oldBuf = this.buffers['audio'];
+  cropAudio(sPct, ePct, track = selectedAudioTrack()) {
+    if(!track || !track.buffer || sPct >= ePct) return;
+    if(!this.pushHistory(track)) return false;
+    const oldBuf = track.buffer;
     // Convert slider percentages (0-1000) to actual sample frames
     const sSamp = Math.floor(oldBuf.length * (sPct/1000)); 
     const eSamp = Math.floor(oldBuf.length * (ePct/1000));
@@ -673,8 +733,8 @@ class AudioEngine {
       const oldD = oldBuf.getChannelData(i); 
       newBuf.copyToChannel(oldD.subarray(sSamp, eSamp), i, 0);
     }
-    this.buffers['audio'] = newBuf; 
-    this.peaksCache = null;
+    track.buffer = newBuf; 
+    track.peaksCache = {}; 
   }
 
   play() {
@@ -694,24 +754,25 @@ class AudioEngine {
 
     this.syncRouting();
     
-    // Spin up the backing track
-    if(this.buffers['audio'] && !project.tracks[10].mute && (!project.tracks.some(t=>t.solo) || project.tracks[10].solo)) {
-      const bs = this.ctx.createBufferSource();
-      this.backingSource = bs;
-      bs.buffer = this.buffers['audio'];
-      bs.playbackRate.value = editorState.speed;
-      
-      // Route through the specific Track 11 effects chain
-      bs.connect(this.channels[11].bassFilter); 
-      
-      bs.onended = () => this.activeNodes.delete(bs); // Safe closure
-      this.activeNodes.add(bs);
-      
-      const realDur = this.buffers['audio'].duration / editorState.speed;
-      if(transport.positionOffset < realDur) {
-        bs.start(this.ctx.currentTime, transport.positionOffset * editorState.speed);
-      }
-    }
+    // Start every audible imported clip against one shared AudioContext timestamp.
+    const anySolo = project.tracks.concat(audioTracks).some(track => track.solo);
+    const startAt = this.ctx.currentTime;
+    audioTracks.forEach(track => {
+      if(!track.buffer || track.mute || (anySolo && !track.solo)) return;
+      const elapsed = transport.positionOffset * track.speed;
+      if(elapsed >= track.buffer.duration) return;
+      const source = this.ctx.createBufferSource();
+      source.buffer = track.buffer;
+      source.playbackRate.value = track.speed;
+      source.connect(this.channels[track.id].bassFilter);
+      source.onended = () => {
+        this.activeNodes.delete(source);
+        if(this.audioSources.get(track.id) === source) this.audioSources.delete(track.id);
+      };
+      this.activeNodes.add(source);
+      this.audioSources.set(track.id, source);
+      source.start(startAt, elapsed);
+    });
 
     // Begin scheduler loop
     this.scheduler(transport.sessionId);
@@ -763,18 +824,33 @@ class AudioEngine {
     }
   }
 
+  removeAudioTrack(track) {
+    const source = this.audioSources.get(track.id);
+    if(source) {
+      source.onended = null;
+      try { source.stop(); source.disconnect(); } catch(e) {}
+      this.audioSources.delete(track.id);
+      this.activeNodes.delete(source);
+    }
+    const bus = this.channels[track.id];
+    if(bus) {
+      ['gain','panner','analyser','bassFilter','convolver','dryGain','wetGain'].forEach(key => {
+        try { if(bus[key]) bus[key].disconnect(); } catch(e) {}
+      });
+      delete this.channels[track.id];
+    }
+    track.buffer = null;
+    track.history.length = 0;
+    track.peaksCache = null;
+  }
+
   stopActiveNodes() {
     // Kill drum synths
     this.activeNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch(e){} });
     this.activeNodes.clear();
     
-    if (this.backingSource) {
-      try { 
-        this.backingSource.stop(); 
-        this.backingSource.disconnect(); 
-      } catch(e){}
-      this.backingSource = null;
-    }
+    this.audioSources.forEach(source => { try { source.stop(); source.disconnect(); } catch(e) {} });
+    this.audioSources.clear();
   }
 
   // AUDIO THREAD: Exact precision AudioContext timing loop
@@ -884,7 +960,7 @@ class AudioEngine {
   }
 
   updateMixerVisuals() {
-    project.tracks.forEach(track => {
+    project.tracks.concat(audioTracks).forEach(track => {
       const bus = this.channels[track.id]; if(!bus) return;
       
       bus.analyser.getFloatTimeDomainData(this.meterData);
@@ -905,7 +981,7 @@ class AudioEngine {
     const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if(!OfflineCtx) throw new Error("Offline context not supported.");
 
-    const preferredRate = (this.buffers['audio'] && this.buffers['audio'].sampleRate) || (this.ctx && this.ctx.sampleRate) || 48000;
+    const preferredRate = (audioTracks[0] && audioTracks[0].buffer.sampleRate) || (this.ctx && this.ctx.sampleRate) || 48000;
     const supportedRates = [48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];
     const sampleRate = supportedRates.find(rate => rate <= preferredRate) || 8000;
 
@@ -913,11 +989,8 @@ class AudioEngine {
     const beatDuration = 16 * secsPer16; 
     
     // Calculate total duration needed
-    let duration = beatDuration;
-    if (this.buffers['audio']) {
-       const realDur = this.buffers['audio'].duration / editorState.speed;
-       duration = Math.max(realDur, beatDuration);
-    }
+    let duration = audioTracks.reduce((longest, track) =>
+      track.buffer && !track.mute ? Math.max(longest, track.buffer.duration / track.speed) : longest, beatDuration);
     duration += 2.0; // Give a 2 second tail for reverbs
 
     // Spin up an offline context to process audio instantly
@@ -934,40 +1007,38 @@ class AudioEngine {
     oMusicMaster.connect(mComp);
 
     const oBuses = {}; 
-    const anySolo = project.tracks.some(t => t.solo);
+    const allTracks = project.tracks.concat(audioTracks);
+    const anySolo = allTracks.some(t => t.solo);
     
     // Rebuild routing graph in offline context
-    project.tracks.forEach(t => {
+    allTracks.forEach(t => {
       const g = oCtx.createGain(); 
       const p = oCtx.createStereoPanner ? oCtx.createStereoPanner() : null;
       
       g.gain.value = (t.mute || (anySolo && !t.solo)) ? 0 : t.volume;
       if(p) p.pan.value = t.pan || 0;
       
-      const master = t.id === 11 ? oMusicMaster : oBeatsMaster;
+      const master = t.type === 'audio' ? oMusicMaster : oBeatsMaster;
       if(p) { g.connect(p); p.connect(master); } else g.connect(master);
       oBuses[t.id] = g;
     });
 
-    // Schedule backing track
-    if(this.buffers['audio'] && !project.tracks[10].mute && (!anySolo || project.tracks[10].solo)) {
-      const src = oCtx.createBufferSource(); 
-      src.buffer = this.buffers['audio']; 
-      src.playbackRate.value = editorState.speed;
-      
-      const bFilter = oCtx.createBiquadFilter(); 
-      bFilter.type = 'lowshelf'; bFilter.frequency.value = 120; bFilter.gain.value = editorState.bass;
-      
-      const conv = oCtx.createConvolver(); 
+    // Render all imported audio tracks with independent speed, EQ, reverb, pan and gain.
+    audioTracks.forEach(track => {
+      if(!track.buffer || track.mute || (anySolo && !track.solo)) return;
+      const src = oCtx.createBufferSource();
+      src.buffer = track.buffer;
+      src.playbackRate.value = track.speed;
+      const bus = oCtx.createBiquadFilter();
+      bus.type = 'lowshelf'; bus.frequency.value = 120; bus.gain.value = track.bass;
+      const conv = oCtx.createConvolver();
       conv.buffer = this.reverbImpulse;
-      
-      const dGain = oCtx.createGain(); dGain.gain.value = 1 - editorState.reverb;
-      const wGain = oCtx.createGain(); wGain.gain.value = editorState.reverb;
-      
-      src.connect(bFilter); bFilter.connect(dGain); bFilter.connect(conv); conv.connect(wGain);
-      dGain.connect(oBuses[11]); wGain.connect(oBuses[11]);
+      const dry = oCtx.createGain(); dry.gain.value = 1 - track.reverb;
+      const wet = oCtx.createGain(); wet.gain.value = track.reverb;
+      src.connect(bus); bus.connect(dry); bus.connect(conv); conv.connect(wet);
+      dry.connect(oBuses[track.id]); wet.connect(oBuses[track.id]);
       src.start(0);
-    }
+    });
 
     // Schedule sequencer steps throughout entire duration
     let time = 0; let sIdx = 0; 
@@ -1187,7 +1258,7 @@ document.getElementById('btn-start').addEventListener('click', async () => {
       domCache.waveformPlayhead = document.getElementById('waveform-playhead');
       domCache.uiDuration = document.getElementById('ui-duration');
     }, 500);
-  } catch(e) { alert("Audio initialization failed."); console.error(e); }
+  } catch(e) { alert("Audio initialization failed: " + e.message); console.error(e); }
 });
 
 // Transport UI Sync
@@ -1285,6 +1356,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     
     // Show selected
     const tabId = e.currentTarget.getAttribute('data-tab');
+    e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
     document.getElementById(`view-${tabId}`).classList.remove('hidden'); 
     document.getElementById(`view-${tabId}`).classList.add('flex');
     
@@ -1334,11 +1406,16 @@ function resetSequencerVisuals() {
 
 // Updates playhead CSS position based on audio buffer duration
 function updateWaveformPlayhead(sec) {
-  if (engine.buffers['audio'] && domCache.waveformPlayhead) {
-    const realDur = engine.buffers['audio'].duration / editorState.speed;
-    const pct = Math.min(100, Math.max(0, (sec / realDur) * 100));
+  const selected = selectedAudioTrack();
+  if(selected && domCache.waveformPlayhead) {
+    const pct = Math.min(100, Math.max(0, (sec * selected.speed / selected.buffer.duration) * 100));
     domCache.waveformPlayhead.style.left = `${pct}%`;
   }
+  const sharedDuration = Math.max(0.01, ...audioTracks.map(track => track.buffer.duration / track.speed));
+  audioTracks.forEach(track => {
+    const head = document.querySelector(`[data-audio-playhead="${track.id}"]`);
+    if(head) head.style.left = `${Math.min(100, Math.max(0, (sec / sharedDuration) * 100))}%`;
+  });
 }
 
 // Drive Mixer Level LEDs with deep state caching to prevent unnecessary reflow/restyle
@@ -1434,9 +1511,9 @@ function renderSequencer() {
 // Build Mixer DOM and prepopulate caches
 function renderMixer() {
   let mHtml = '';
-  project.tracks.forEach(t => {
-    // Only show pan knobs for sequencer tracks
-    let pHtml = t.type !== 'audio' ? `<div class="w-full mb-8 text-center"><span class="text-[9px] text-zinc-500 uppercase font-bold block mb-2">Pan</span><input data-type="pan" data-tid="${t.id}" type="range" min="-1" max="1" step="0.1" value="${t.pan}" class="w-full custom-range text-cyan-500" /></div>` : `<div class="w-full mb-8"></div>`;
+  project.tracks.concat(audioTracks).forEach(t => {
+    const safeName = escapeHtml(t.name);
+    const pHtml = `<div class="w-full mb-8 text-center"><span class="text-[9px] text-zinc-500 uppercase font-bold block mb-2">Pan</span><input aria-label="Pan ${safeName}" data-type="pan" data-tid="${t.id}" type="range" min="-1" max="1" step="0.05" value="${t.pan}" class="w-full custom-range text-cyan-500" /></div>`;
     
     // Build LED Meter array
     let lHtml = ''; 
@@ -1446,15 +1523,15 @@ function renderMixer() {
     const sC = t.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]';
 
     mHtml += `
-    <div class="flex flex-col items-center min-w-[120px] bg-[#1a1a1d] rounded-xl pb-4 pt-2 border border-[#2a2a2d] shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
+    <div class="flex flex-col items-center min-w-[128px] bg-[#171717] rounded-md pb-4 pt-2 border border-[#2a2a2d]">
       <div class="text-center mb-6 w-full px-2">
-        <div class="w-full h-1 mb-2 rounded-full" style="background-color: ${t.hex}"></div>
-        <span class="font-bold text-[9px] text-zinc-300 uppercase truncate block">${t.name}</span>
+        <div class="w-full h-1 mb-2 rounded-full" style="background-color: ${t.hex || '#dc2626'}"></div>
+        <span class="font-bold text-[9px] text-zinc-300 uppercase truncate block" title="${safeName}">${t.type === 'audio' ? `AUDIO ${String(audioTracks.indexOf(t)+1).padStart(2,'0')} · ${safeName}` : safeName}</span>
       </div>
       
       <div class="flex gap-1.5 w-full justify-center px-2 mb-6">
-        <button data-type="mute" data-tid="${t.id}" class="btn-mute w-full py-1.5 rounded text-[10px] font-black transition-all ${mC}">M</button>
-        <button data-type="solo" data-tid="${t.id}" class="btn-solo w-full py-1.5 rounded text-[10px] font-black transition-all ${sC}">S</button>
+        <button data-type="mute" data-tid="${t.id}" aria-label="Mute ${safeName}" aria-pressed="${t.mute}" class="btn-mute w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${mC}">M</button>
+        <button data-type="solo" data-tid="${t.id}" aria-label="Solo ${safeName}" aria-pressed="${t.solo}" class="btn-solo w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${sC}">S</button>
       </div>
       
       <div class="px-2 w-full">${pHtml}</div>
@@ -1476,8 +1553,10 @@ function renderMixer() {
   const elMixer = document.getElementById('mixer-strips');
   elMixer.innerHTML = mHtml;
 
-  // POPULATE DOM CACHES FOR MIXER LEDS
-  project.tracks.forEach(t => {
+  // Refresh meter references after each dynamic channel add/remove.
+  domCache.leds = {};
+  uiState.ledClasses = {};
+  project.tracks.concat(audioTracks).forEach(t => {
       for (let i = 0; i < 12; i++) {
           const ledId = `${t.id}-${i}`;
           domCache.leds[ledId] = document.getElementById(`led-${ledId}`);
@@ -1486,9 +1565,12 @@ function renderMixer() {
   });
 
   // Use event delegation for mixer interactions
+  if(elMixer.dataset.bound === 'true') return;
+  elMixer.dataset.bound = 'true';
   elMixer.addEventListener('input', (e) => {
     const tid = parseInt(e.target.dataset.tid); if(!tid) return;
-    const t = project.tracks.find(x=>x.id===tid);
+    const t = project.tracks.concat(audioTracks).find(x=>x.id===tid);
+    if(!t) return;
     
     if(e.target.dataset.type === 'vol') {
       t.volume = parseFloat(e.target.value); 
@@ -1497,23 +1579,28 @@ function renderMixer() {
     if(e.target.dataset.type === 'pan') t.pan = parseFloat(e.target.value);
     
     engine.syncRouting();
+    if(t.type === 'audio') syncAudioTrackRowControls(t);
   });
   
   elMixer.addEventListener('click', (e) => {
     const btn = e.target.closest('button'); if(!btn) return;
     const tid = parseInt(btn.dataset.tid); 
-    const t = project.tracks.find(x=>x.id===tid);
+    const t = project.tracks.concat(audioTracks).find(x=>x.id===tid);
+    if(!t) return;
     
     if(btn.dataset.type === 'mute') {
       t.mute = !t.mute; 
-      btn.className = `btn-mute w-full py-1.5 rounded text-[10px] font-black transition-all ${t.mute ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+      btn.setAttribute('aria-pressed', String(t.mute));
+      btn.className = `btn-mute w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${t.mute ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
     }
     if(btn.dataset.type === 'solo') {
       t.solo = !t.solo;
-      btn.className = `btn-solo w-full py-1.5 rounded text-[10px] font-black transition-all ${t.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+      btn.setAttribute('aria-pressed', String(t.solo));
+      btn.className = `btn-solo w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${t.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
     }
     
     engine.syncRouting();
+    if(t.type === 'audio') syncAudioTrackRowControls(t);
   });
 }
 
@@ -1521,185 +1608,411 @@ function renderMixer() {
 // ==========================================
 // 4. AUDIO EDITOR EVENTS
 // ==========================================
-document.getElementById('input-audio-file').addEventListener('change', async (e) => {
-  const f = e.target.files[0]; if(!f) return;
-  if(f.size > 50 * 1024 * 1024) { alert("File too large (Max 50MB)"); return; } // Memory guard
-  
-  document.getElementById('audio-empty-state').classList.add('hidden'); 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${String(secs).padStart(2,'0')}`;
+}
+
+function renderAudioTracks() {
+  const list = document.getElementById('audio-track-list');
+  const empty = document.getElementById('audio-empty-state');
+  const editor = document.getElementById('audio-editor-state');
+  const picker = document.getElementById('input-audio-file');
+  document.getElementById('audio-track-count').textContent = `${audioTracks.length} / ${MAX_AUDIO_TRACKS}`;
+  picker.disabled = audioTracks.length >= MAX_AUDIO_TRACKS;
+  empty.classList.toggle('hidden', audioTracks.length > 0);
+  if(!audioTracks.length) empty.textContent = 'Add MP3, WAV, M4A, AAC or OGG files. Up to five tracks can play together.';
+  editor.classList.toggle('hidden', !selectedAudioTrack());
+  const timelineDuration = Math.max(0.01, ...audioTracks.map(track => track.buffer.duration / track.speed));
+  document.getElementById('audio-timeline-end').textContent = formatTime(timelineDuration);
+
+  list.innerHTML = audioTracks.map((track, index) => {
+    const selected = track.id === selectedAudioTrackId;
+    const safeName = escapeHtml(track.name);
+    const position = String(index + 1).padStart(2,'0');
+    return `<article class="audio-track-row px-2 py-3 ${selected ? 'is-selected' : ''}" data-track-id="${track.id}">
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <button type="button" data-action="select" aria-pressed="${selected}" class="min-w-0 flex-1 text-left px-2 py-2 hover:bg-white/5 rounded">
+          <span class="block text-[9px] tracking-widest text-zinc-500">TRACK ${position}</span>
+          <span class="block truncate text-sm font-semibold ${selected ? 'text-red-400' : 'text-zinc-200'}" title="${safeName}">${safeName}</span>
+        </button>
+        <div class="audio-track-tools flex items-center gap-1">
+          <button type="button" data-action="mute" aria-label="Mute ${safeName}" aria-pressed="${track.mute}" class="row-mute min-w-10 min-h-10 px-2 border border-zinc-700 text-xs font-bold rounded ${track.mute ? 'bg-red-700 text-white' : 'text-zinc-400 hover:text-white'}">M</button>
+          <button type="button" data-action="solo" aria-label="Solo ${safeName}" aria-pressed="${track.solo}" class="row-solo min-w-10 min-h-10 px-2 border border-zinc-700 text-xs font-bold rounded ${track.solo ? 'bg-red-950 text-red-300 border-red-800' : 'text-zinc-400 hover:text-white'}">S</button>
+          <button type="button" data-action="remove" aria-label="Remove ${safeName}" title="Remove track" class="min-w-10 min-h-10 px-2 border border-zinc-700 text-zinc-500 hover:text-red-400 rounded">×</button>
+        </div>
+      </div>
+      <div class="audio-wave-wrap relative min-w-0 h-[72px] bg-[#101010] border border-zinc-800 cursor-crosshair" data-wave-track="${track.id}" role="button" tabindex="0" aria-label="Seek ${safeName}">
+        <canvas class="audio-waveform pointer-events-none absolute left-0 top-0" style="width:${Math.min(100, (track.buffer.duration / track.speed / timelineDuration) * 100)}%;height:100%" data-waveform="${track.id}"></canvas>
+        <div class="absolute top-0 bottom-0 w-[2px] bg-red-500 pointer-events-none" data-audio-playhead="${track.id}" style="left:0"></div>
+      </div>
+      <div class="flex gap-3">
+        <label class="audio-mini-control flex-1 text-[9px] text-zinc-500">VOL <span data-row-volume-label="${track.id}">${Math.round(track.volume*100)}%</span>
+          <input aria-label="Volume ${safeName}" type="range" min="0" max="1" step="0.01" value="${track.volume}" data-audio-control="volume" data-track-id="${track.id}" class="block w-full custom-range text-red-500">
+        </label>
+        <label class="audio-mini-control flex-1 text-[9px] text-zinc-500">PAN
+          <input aria-label="Pan ${safeName}" type="range" min="-1" max="1" step="0.05" value="${track.pan}" data-audio-control="pan" data-track-id="${track.id}" class="block w-full custom-range text-red-500">
+        </label>
+      </div>
+    </article>`;
+  }).join('');
+
+  if(selectedAudioTrack()) syncEditorUI();
+  if(window.lucide) lucide.createIcons();
+}
+
+function syncAudioTrackRowControls(track) {
+  const row = document.querySelector(`[data-track-id="${track.id}"]`);
+  if(!row) return;
+  const volume = row.querySelector('[data-audio-control="volume"]');
+  const pan = row.querySelector('[data-audio-control="pan"]');
+  if(volume) volume.value = track.volume;
+  if(pan) pan.value = track.pan;
+  const label = row.querySelector(`[data-row-volume-label="${track.id}"]`);
+  if(label) label.textContent = `${Math.round(track.volume*100)}%`;
+  const mute = row.querySelector('[data-action="mute"]');
+  const solo = row.querySelector('[data-action="solo"]');
+  if(mute) {
+    mute.setAttribute('aria-pressed', String(track.mute));
+    mute.className = `row-mute min-w-10 min-h-10 px-2 border border-zinc-700 text-xs font-bold rounded ${track.mute ? 'bg-red-700 text-white' : 'text-zinc-400 hover:text-white'}`;
+  }
+  if(solo) {
+    solo.setAttribute('aria-pressed', String(track.solo));
+    solo.className = `row-solo min-w-10 min-h-10 px-2 border border-zinc-700 text-xs font-bold rounded ${track.solo ? 'bg-red-950 text-red-300 border-red-800' : 'text-zinc-400 hover:text-white'}`;
+  }
+}
+
+function syncMixerTrackControls(track) {
+  const mute = document.querySelector(`#mixer-strips button[data-type="mute"][data-tid="${track.id}"]`);
+  const solo = document.querySelector(`#mixer-strips button[data-type="solo"][data-tid="${track.id}"]`);
+  if(mute) {
+    mute.setAttribute('aria-pressed', String(track.mute));
+    mute.className = `btn-mute w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${track.mute ? 'bg-rose-500 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+  }
+  if(solo) {
+    solo.setAttribute('aria-pressed', String(track.solo));
+    solo.className = `btn-solo w-full min-h-8 py-1.5 rounded text-[10px] font-black transition-all ${track.solo ? 'bg-amber-500 text-zinc-900 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : 'bg-[#27272a] text-zinc-500 hover:bg-[#3f3f46]'}`;
+  }
+}
+
+function updateAudioTimelineLayout() {
+  const duration = Math.max(0.01, ...audioTracks.map(track => track.buffer.duration / track.speed));
+  document.getElementById('audio-timeline-end').textContent = formatTime(duration);
+  audioTracks.forEach(track => {
+    const canvas = document.querySelector(`[data-waveform="${track.id}"]`);
+    if(canvas) canvas.style.width = `${Math.min(100, (track.buffer.duration / track.speed / duration) * 100)}%`;
+  });
+}
+
+function selectAudioTrack(track) {
+  if(!track) return;
+  selectedAudioTrackId = track.id;
   document.getElementById('audio-editor-state').classList.remove('hidden');
-  document.getElementById('ui-filename').innerText = "Decoding...";
-  
-  const r = new FileReader();
-  r.onload = async (ev) => {
-    let resultBuffer = ev.target.result;
-    const success = await engine.loadAudio(resultBuffer);
-    
-    // Help Garbage Collection by explicitly removing the temporary large buffer reference
-    resultBuffer = null;
-    ev.target.result = null; 
-    
-    if(success) { 
-      document.getElementById('ui-filename').innerText = f.name; 
-      syncEditorUI(); 
-    } else { 
-      document.getElementById('btn-remove-audio').click(); 
-      alert("Failed to decode audio file."); 
+  renderAudioTracks();
+}
+
+function removeAudioTrack(track) {
+  const index = audioTracks.indexOf(track);
+  if(index < 0) return;
+  engine.removeAudioTrack(track);
+  audioTracks.splice(index, 1);
+  if(selectedAudioTrackId === track.id) {
+    selectedAudioTrackId = audioTracks[Math.min(index, audioTracks.length - 1)]?.id ?? null;
+  }
+  engine.syncRouting();
+  renderAudioTracks();
+  renderMixer();
+  updateWaveformPlayhead(transport.isPlaying ? engine.ctx.currentTime - transport.startTime : transport.positionOffset);
+}
+
+async function readFileBuffer(file) {
+  if(file.arrayBuffer) return file.arrayBuffer();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Could not read file.'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+document.getElementById('input-audio-file').addEventListener('change', async event => {
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+  if(!files.length) return;
+  const picker = event.target;
+  picker.disabled = true;
+  let imported = 0;
+  const failures = [];
+  for(const file of files) {
+    if(audioTracks.length >= MAX_AUDIO_TRACKS) break;
+    const extension = file.name.split('.').pop().toLowerCase();
+    const supportedExtension = ['mp3','wav','m4a','aac','ogg'].includes(extension);
+    if(!supportedExtension && !file.type.startsWith('audio/')) {
+      failures.push(`${file.name}: unsupported audio format`);
+      continue;
     }
-  };
-  r.readAsArrayBuffer(f);
+    if(file.size > 50 * 1024 * 1024) {
+      failures.push(`${file.name}: over 50 MB`);
+      continue;
+    }
+    try {
+      document.getElementById('audio-import-status').textContent = ` · Decoding ${file.name}…`;
+      const decoded = await engine.loadAudio(await readFileBuffer(file));
+      const decodedBytes = bufferMemoryBytes(decoded);
+      const activeBufferBytes = audioTracks.reduce((sum, item) => sum + bufferMemoryBytes(item.buffer), 0);
+      if(activeBufferBytes + decodedBytes > MAX_AUDIO_BUFFER_BYTES || audioMemoryUse() + decodedBytes > MAX_AUDIO_MEMORY_BYTES) {
+        throw new Error('Audio memory limit reached. Remove a track or import a shorter file.');
+      }
+      const track = {
+        id: nextAudioTrackId++, type:'audio', name:file.name, file, buffer:decoded,
+        volume:0.8, pan:0, mute:false, solo:false, speed:1, bass:0, reverb:0,
+        history:[], peaksCache:{}, source:null
+      };
+      audioTracks.push(track);
+      engine.buildChannel(track.id, track);
+      selectedAudioTrackId = track.id;
+      imported++;
+    } catch(error) {
+      console.error('Audio decode failed:', error);
+      failures.push(`${file.name}: ${error.message || 'browser could not decode this audio'}`);
+    }
+  }
+  const skipped = Math.max(0, files.length - imported - failures.length);
+  engine.syncRouting();
+  renderAudioTracks();
+  renderMixer();
+  document.getElementById('audio-import-status').textContent = '';
+  picker.disabled = audioTracks.length >= MAX_AUDIO_TRACKS;
+  if(imported) document.querySelector('[data-tab="audio"]').click();
+  const notes = [];
+  if(skipped) notes.push(`${skipped} file(s) skipped — PULSE holds five tracks maximum.`);
+  if(failures.length) notes.push(failures.join('\n'));
+  if(notes.length) alert(notes.join('\n'));
+});
+
+document.getElementById('audio-track-list').addEventListener('click', event => {
+  const row = event.target.closest('[data-track-id]');
+  if(!row) return;
+  const track = audioTracks.find(item => item.id === Number(row.dataset.trackId));
+  if(!track) return;
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  if(action === 'select') selectAudioTrack(track);
+  else if(action === 'remove') removeAudioTrack(track);
+  else if(action === 'mute') {
+    track.mute = !track.mute;
+    syncAudioTrackRowControls(track);
+    syncMixerTrackControls(track);
+    engine.syncRouting();
+  } else if(action === 'solo') {
+    track.solo = !track.solo;
+    syncAudioTrackRowControls(track);
+    syncMixerTrackControls(track);
+    engine.syncRouting();
+  } else {
+    const wave = event.target.closest('[data-wave-track]');
+    if(wave) {
+      const rect = wave.getBoundingClientRect();
+      const sharedDuration = Math.max(0.01, ...audioTracks.map(item => item.buffer.duration / item.speed));
+      engine.seek(sharedDuration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
+    }
+  }
+});
+
+document.getElementById('audio-track-list').addEventListener('keydown', event => {
+  const wave = event.target.closest('[data-wave-track]');
+  if(!wave) return;
+  const track = audioTracks.find(item => item.id === Number(wave.dataset.waveTrack));
+  if(!track) return;
+  if(event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    event.stopPropagation();
+    engine.seek(0);
+  } else if(event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End') {
+    event.preventDefault();
+    const current = transport.isPlaying ? engine.ctx.currentTime - transport.startTime : transport.positionOffset;
+    const duration = Math.max(...audioTracks.map(item => item.buffer.duration / item.speed));
+    const target = event.key === 'Home' ? 0 : event.key === 'End' ? duration : current + (event.key === 'ArrowRight' ? 1 : -1);
+    engine.seek(Math.max(0, Math.min(duration, target)));
+  }
+});
+
+document.getElementById('audio-track-list').addEventListener('input', event => {
+  const input = event.target.closest('[data-audio-control]');
+  if(!input) return;
+  const track = audioTracks.find(item => item.id === Number(input.dataset.trackId));
+  if(!track) return;
+  if(input.dataset.audioControl === 'volume') track.volume = Number(input.value);
+  if(input.dataset.audioControl === 'pan') track.pan = Number(input.value);
+  syncAudioTrackRowControls(track);
+  engine.syncRouting();
+  const mixerInput = document.querySelector(`#mixer-strips input[data-type="${input.dataset.audioControl === 'volume' ? 'vol' : 'pan'}"][data-tid="${track.id}"]`);
+  if(mixerInput) mixerInput.value = input.value;
+  const mixerLabel = document.getElementById(`mix-vtxt-${track.id}`);
+  if(mixerLabel && input.dataset.audioControl === 'volume') mixerLabel.textContent = track.volume === 0 ? '-∞ dB' : `${Math.round(track.volume*100)}%`;
 });
 
 document.getElementById('btn-remove-audio').addEventListener('click', () => {
-  engine.buffers['audio'] = null; 
-  engine.peaksCache = null; 
-  editorState.history = [];
-  
-  document.getElementById('input-audio-file').value = '';
-  document.getElementById('audio-editor-state').classList.add('hidden'); 
-  document.getElementById('audio-empty-state').classList.remove('hidden');
-  
-  if(transport.isPlaying) engine.stop(); 
-  syncTransportUI();
+  const track = selectedAudioTrack();
+  if(track) removeAudioTrack(track);
 });
 
 function syncEditorUI() {
-  drawWaveform();
+  const track = selectedAudioTrack();
+  const editor = document.getElementById('audio-editor-state');
+  editor.classList.toggle('hidden', !track);
+  if(!track) return;
+  document.getElementById('ui-filename').textContent = `EDITING: ${track.name}`;
+  document.getElementById('ui-filename').title = track.name;
+  document.getElementById('mix-speed').value = track.speed;
+  document.getElementById('val-speed').textContent = `${track.speed.toFixed(2).replace(/0$/,'')}x`;
+  document.getElementById('mix-bass').value = track.bass;
+  document.getElementById('val-bass').textContent = `+${track.bass} dB`;
+  document.getElementById('mix-reverb').value = track.reverb;
+  document.getElementById('val-reverb').textContent = `${Math.round(track.reverb*100)}%`;
+  document.getElementById('crop-start').value = 0;
+  document.getElementById('crop-end').value = 1000;
+  document.getElementById('waveform-crop-overlay').classList.add('hidden');
   updateDurationUI();
+  drawWaveform();
 }
 
-// Separated to prevent unnecessary waveform redraws merely due to speed changes
 function updateDurationUI() {
-  if(engine.buffers['audio']) {
-    const s = engine.buffers['audio'].duration / editorState.speed;
-    const m = Math.floor(s/60); const sc = Math.floor(s%60);
-    if (domCache.uiDuration) {
-       domCache.uiDuration.innerText = `${m}:${sc.toString().padStart(2,'0')}s`;
-    }
-    document.getElementById('btn-undo').disabled = editorState.history.length === 0;
-  }
+  const track = selectedAudioTrack();
+  const duration = track ? track.buffer.duration / track.speed : 0;
+  if(domCache.uiDuration) domCache.uiDuration.textContent = `${formatTime(duration)}${track ? 's' : ''}`;
+  const undo = document.getElementById('btn-undo');
+  if(undo) undo.disabled = !track || track.history.length === 0;
 }
 
-// Block destructive edits during playback to prevent crashes
-function checkSafeEdit() { 
-  if(transport.isPlaying) { 
-    alert("Please stop playback to perform destructive edits."); 
-    return false; 
-  } 
-  return true; 
+function checkSafeEdit() {
+  if(!selectedAudioTrack()) { alert('Select an audio track first.'); return false; }
+  if(transport.isPlaying) { alert('Stop playback before making a destructive edit.'); return false; }
+  return true;
 }
 
-// Live Effects Listeners
-document.getElementById('mix-speed').addEventListener('input', (e) => { 
-  editorState.speed = parseFloat(e.target.value); 
-  document.getElementById('val-speed').innerText = e.target.value + "x"; 
-  if(engine.backingSource) {
-    engine.backingSource.playbackRate.setTargetAtTime(editorState.speed, engine.ctx.currentTime, 0.05); 
-  }
-  updateDurationUI(); // Updates the text duration without triggering a heavy waveform redraw
+document.getElementById('mix-speed').addEventListener('input', event => {
+  const track = selectedAudioTrack();
+  if(!track) return;
+  track.speed = parseFloat(event.target.value);
+  document.getElementById('val-speed').textContent = `${track.speed.toFixed(2).replace(/0$/,'')}x`;
+  const source = engine.audioSources.get(track.id);
+  if(source) source.playbackRate.setTargetAtTime(track.speed, engine.ctx.currentTime, 0.05);
+  updateDurationUI();
+  updateAudioTimelineLayout();
+  updateWaveformPlayhead(transport.isPlaying ? engine.ctx.currentTime - transport.startTime : transport.positionOffset);
 });
-document.getElementById('mix-bass').addEventListener('input', (e) => { 
-  editorState.bass = parseFloat(e.target.value); 
-  document.getElementById('val-bass').innerText = "+" + e.target.value + "dB"; 
-  engine.syncRouting(); 
+document.getElementById('mix-bass').addEventListener('input', event => {
+  const track = selectedAudioTrack(); if(!track) return;
+  track.bass = parseFloat(event.target.value);
+  document.getElementById('val-bass').textContent = `+${track.bass} dB`;
+  engine.syncRouting();
 });
-document.getElementById('mix-reverb').addEventListener('input', (e) => { 
-  editorState.reverb = parseFloat(e.target.value); 
-  document.getElementById('val-reverb').innerText = Math.round(e.target.value*100) + "%"; 
-  engine.syncRouting(); 
+document.getElementById('mix-reverb').addEventListener('input', event => {
+  const track = selectedAudioTrack(); if(!track) return;
+  track.reverb = parseFloat(event.target.value);
+  document.getElementById('val-reverb').textContent = `${Math.round(track.reverb*100)}%`;
+  engine.syncRouting();
+});
+document.getElementById('btn-reverse').addEventListener('click', () => {
+  if(checkSafeEdit()) { engine.reverseAudio(); syncEditorUI(); renderAudioTracks(); }
+});
+document.getElementById('btn-duplicate').addEventListener('click', () => {
+  if(checkSafeEdit()) { engine.duplicateAudio(); syncEditorUI(); renderAudioTracks(); }
+});
+document.getElementById('btn-undo').addEventListener('click', () => {
+  if(checkSafeEdit() && engine.undo()) { syncEditorUI(); renderAudioTracks(); }
 });
 
-// Destructive Action Listeners
-document.getElementById('btn-reverse').addEventListener('click', () => { if(checkSafeEdit()) { engine.reverseAudio(); syncEditorUI(); }});
-document.getElementById('btn-duplicate').addEventListener('click', () => { if(checkSafeEdit()) { engine.duplicateAudio(); syncEditorUI(); }});
-document.getElementById('btn-undo').addEventListener('click', () => { if(checkSafeEdit() && engine.undo()) syncEditorUI(); });
-
-// Cropper Logic
 const elCrStart = document.getElementById('crop-start');
 const elCrEnd = document.getElementById('crop-end');
 const elCrOverlay = document.getElementById('waveform-crop-overlay');
-
-function updateCropUI() {
-  let s = parseInt(elCrStart.value), e = parseInt(elCrEnd.value); 
-  if(s >= e) { s = e - 1; elCrStart.value = s; }
-  
-  elCrOverlay.classList.remove('hidden'); 
-  elCrOverlay.style.left = `${(s/10)*100}%`; 
-  elCrOverlay.style.width = `${((e-s)/10)*100}%`;
-  
-  if(engine.buffers['audio']) {
-     const dur = engine.buffers['audio'].duration * 1000;
-     const fmt = ms => { const sec=ms/1000; return `${Math.floor(sec/60)}:${Math.floor(sec%60).toString().padStart(2,'0')}.${Math.floor((sec%1)*100).toString().padStart(2,'0')}`; };
-     document.getElementById('crop-time-start').innerText = fmt(dur*(s/1000)); 
-     document.getElementById('crop-time-end').innerText = fmt(dur*(e/1000));
+function updateCropUI(event) {
+  const track = selectedAudioTrack();
+  if(!track) return;
+  let start = Number(elCrStart.value), end = Number(elCrEnd.value);
+  if(start >= end) {
+    if(event?.target === elCrStart) end = Math.min(1000, start + 1);
+    else start = Math.max(0, end - 1);
+    elCrStart.value = start; elCrEnd.value = end;
   }
+  elCrOverlay.classList.remove('hidden');
+  elCrOverlay.style.left = `${start / 10}%`;
+  elCrOverlay.style.width = `${(end - start) / 10}%`;
+  const durationMs = track.buffer.duration * 1000;
+  const format = ms => `${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}.${String(Math.floor(ms/10)%100).padStart(2,'0')}`;
+  document.getElementById('crop-time-start').textContent = format(durationMs * start / 1000);
+  document.getElementById('crop-time-end').textContent = format(durationMs * end / 1000);
 }
-elCrStart.addEventListener('input', updateCropUI); 
+elCrStart.addEventListener('input', updateCropUI);
 elCrEnd.addEventListener('input', updateCropUI);
 document.getElementById('btn-crop').addEventListener('click', () => {
   if(!checkSafeEdit()) return;
-  engine.cropAudio(parseInt(elCrStart.value), parseInt(elCrEnd.value));
-  
-  // Reset UI
-  elCrStart.value = 0; elCrEnd.value = 1000; 
-  elCrOverlay.classList.add('hidden'); 
-  syncEditorUI();
+  engine.cropAudio(Number(elCrStart.value), Number(elCrEnd.value));
+  elCrStart.value = 0; elCrEnd.value = 1000;
+  elCrOverlay.classList.add('hidden');
+  syncEditorUI(); renderAudioTracks();
+});
+document.getElementById('waveform-container').addEventListener('click', event => {
+  const track = selectedAudioTrack();
+  if(!track) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const pct = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+  engine.seek((track.buffer.duration / track.speed) * pct);
 });
 
-// Click on waveform to seek
-document.getElementById('waveform-container').addEventListener('click', (e) => {
-  if(!engine.buffers['audio']) return;
-  const rect = e.currentTarget.getBoundingClientRect(); 
-  const pct = (e.clientX - rect.left) / rect.width;
-  engine.seek((engine.buffers['audio'].duration / editorState.speed) * pct);
-});
-
-// Canvas Waveform Drawing (Optimized)
-function drawWaveform() {
-  const elCanvas = document.getElementById('waveform-canvas');
-  if(!engine.buffers['audio']) return;
-  
-  // Throttle Device Pixel Ratio calculation on dense screens to preserve memory and rendering time
-  const dpr = Math.min(window.devicePixelRatio || 1, 2); 
-  const rect = elCanvas.getBoundingClientRect();
-  if(rect.width === 0) return; // Canvas not visible
-  
-  elCanvas.width = rect.width * dpr; 
-  elCanvas.height = rect.height * dpr;
-  const ctx = elCanvas.getContext('2d'); 
-  ctx.scale(dpr, dpr);
-  
-  const w = rect.width, h = rect.height;
-  
-  // Only calculate peaks if data changed or canvas resized visually
-  if(!engine.peaksCache || engine.peaksCache.length !== w) {
-    const data = engine.buffers['audio'].getChannelData(0); 
-    const step = Math.ceil(data.length / w); 
-    const peaks = new Float32Array(w * 2);
-    
-    for(let i=0; i<w; i++) {
-      let min=1.0, max=-1.0;
-      for(let j=0; j<step; j++) { 
-        let val = data[(i*step)+j]; 
-        if(val<min) min=val; 
-        if(val>max) max=val; 
+function drawOneWaveform(canvas, track) {
+  if(!canvas || !track?.buffer) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  if(!rect.width || !rect.height) return;
+  const width = Math.max(1, Math.round(rect.width));
+  const height = Math.max(1, Math.round(rect.height));
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const context = canvas.getContext('2d');
+  context.setTransform(dpr,0,0,dpr,0,0);
+  context.clearRect(0,0,width,height);
+  const cacheKey = String(width);
+  let peaks = track.peaksCache[cacheKey];
+  if(!peaks) {
+    if(Object.keys(track.peaksCache).length >= 2) track.peaksCache = {};
+    const data = track.buffer.getChannelData(0);
+    peaks = new Float32Array(width * 2);
+    for(let x=0; x<width; x++) {
+      const first = Math.floor(x * data.length / width);
+      const last = Math.max(first + 1, Math.floor((x + 1) * data.length / width));
+      let min = 1, max = -1;
+      for(let i=first; i<Math.min(last, data.length); i++) {
+        min = Math.min(min, data[i]); max = Math.max(max, data[i]);
       }
-      peaks[i*2] = min; peaks[i*2+1] = max;
+      peaks[x*2] = min; peaks[x*2+1] = max;
     }
-    engine.peaksCache = peaks;
+    track.peaksCache[cacheKey] = peaks;
   }
-  
-  // Draw
-  ctx.clearRect(0,0,w,h); 
-  ctx.fillStyle = '#06b6d4'; 
-  const amp = h/2;
-  
-  for(let i=0; i<w; i++) {
-    const min = engine.peaksCache[i*2], max = engine.peaksCache[i*2+1];
-    ctx.fillRect(i, (1+min)*amp, 1, Math.max(1, (max-min)*amp));
+  context.fillStyle = '#ef4444';
+  const amp = height / 2;
+  for(let x=0; x<width; x++) {
+    const min = peaks[x*2], max = peaks[x*2+1];
+    context.fillRect(x, (1 + min) * amp, 1, Math.max(1, (max - min) * amp));
   }
 }
-window.addEventListener('resize', () => { 
-  if(!document.getElementById('view-audio').classList.contains('hidden')) drawWaveform(); 
+
+function drawWaveform() {
+  audioTracks.forEach(track => {
+    drawOneWaveform(document.querySelector(`[data-waveform="${track.id}"]`), track);
+  });
+  const selected = selectedAudioTrack();
+  if(selected) drawOneWaveform(document.getElementById('waveform-canvas'), selected);
+  updateWaveformPlayhead(transport.isPlaying ? engine.ctx.currentTime - transport.startTime : transport.positionOffset);
+}
+
+window.addEventListener('resize', () => {
+  if(!document.getElementById('view-audio').classList.contains('hidden')) drawWaveform();
 });
 
 // Spacebar play/pause
